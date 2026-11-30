@@ -22,7 +22,7 @@ Your light is the squircle. After it comes one avatar per person you follow, who
 |---|---|
 | ⌃⌥↑ / ⌃⌥↓ | Step your light up (Clear → Disrupted → Blocked) or down (Blocked → Disrupted → Clear) |
 | ⌃⌥O | Off (hidden from everyone) and back on |
-| ⌃⌥S | Set your context: one line of what's going on (Enter sets, empty clears, Esc cancels) |
+| ⌃⌥S | Set your context: Shift+Enter adds a line (Enter sets, empty clears, Esc cancels) |
 | ⌃⌥J | Join someone: with exactly one person Disrupted or Blocked, joins them; otherwise pick anyone working with ↑↓ and Enter, most urgent first |
 
 The dropdown has a button for each light too. Any change shows on your own screen at once and reaches the team once it has settled for 3 seconds, so Blocked ↓↓ is sent as one Blocked → Clear. Going Blocked opens the context box straight away (leave it empty if you like). Your context stays through Disrupted, Blocked and Off, and clears when you go back to Clear. Context history is kept. In the dropdown, context is cut to two lines: hover for all of it, click it (or "More") to expand it, and any links in it get their own buttons that open in your browser. On the web board, links in the hover card are clickable too. The context box, the join picker and Settings all open inside the popover under the menu bar icon.

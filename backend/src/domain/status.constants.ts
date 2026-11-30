@@ -1,1 +1,1 @@
-export const STATUS_MAX_LENGTH = 140;
+export const STATUS_MAX_LENGTH = 4096;

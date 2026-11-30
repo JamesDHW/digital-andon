@@ -63,10 +63,7 @@ struct ContextText: View {
     }
 
     private var linkButtons: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) { linkButtonList }
-            VStack(alignment: .leading, spacing: 4) { linkButtonList }
-        }
+        VStack(alignment: .leading, spacing: 4) { linkButtonList }
     }
 
     private var linkButtonList: some View {
