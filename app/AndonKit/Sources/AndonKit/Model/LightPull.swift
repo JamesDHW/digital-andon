@@ -17,10 +17,11 @@ extension Light {
         Light(memberId: memberId, colour: colour, status: Self.normalisedStatus(rawStatus), since: since, helping: helping)
     }
 
-    /// One short line, as the server stores it: whitespace collapsed, capped in length, blank meaning none.
     public static func normalisedStatus(_ rawStatus: String) -> String? {
-        let singleLine = rawStatus.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        guard !singleLine.isEmpty else { return nil }
-        return String(singleLine.prefix(statusMaxLength))
+        let lines = rawStatus.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+        let text = lines.map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+            .joined(separator: "\n").trimmingCharacters(in: .newlines)
+        guard !text.isEmpty else { return nil }
+        return String(text.prefix(statusMaxLength))
     }
 }

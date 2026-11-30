@@ -98,7 +98,7 @@ final class LightPullTests: XCTestCase {
     }
 
     func testSetsAStatusOnAnyColourAsTheServerStoresIt() {
-        XCTAssertEqual(green.withStatus("  Deep\n work  ").status, "Deep work")
+        XCTAssertEqual(green.withStatus("  Deep\n work  ").status, "Deep\nwork")
         XCTAssertNil(green.withStatus("Busy").withStatus("   ").status)
         XCTAssertEqual(green.withStatus(String(repeating: "x", count: 5000)).status?.count, 4096)
         XCTAssertEqual(green.withStatus("Busy").since, green.since)
