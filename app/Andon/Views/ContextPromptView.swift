@@ -23,7 +23,7 @@ struct ContextPromptView: View {
                 OwnLightMark(colour: colour, side: 18)
                     .shadow(color: LightStyle.colour(colour).opacity(0.7), radius: 5)
                     .help(LightStyle.name(colour))
-                TextField("Set a context to show", text: $text)
+                TextField("Add context or paste links separated by spaces", text: $text)
                     .textFieldStyle(.plain)
                     .font(.system(size: 16))
                     .padding(.horizontal, 10)

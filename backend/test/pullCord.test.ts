@@ -62,6 +62,6 @@ describe("normaliseStatus", () => {
   it("collapses whitespace, treats blank as no status and caps the length", () => {
     expect(normaliseStatus("  build\n  broken  ")).toBe("build broken");
     expect(normaliseStatus("   ")).toBeNull();
-    expect(normaliseStatus("x".repeat(500))).toHaveLength(140);
+    expect(normaliseStatus("x".repeat(5000))).toHaveLength(4096);
   });
 });

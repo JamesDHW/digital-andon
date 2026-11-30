@@ -1,8 +1,7 @@
 import Foundation
 
 extension Light {
-    /// The longest status the server keeps.
-    public static let statusMaxLength = 140
+    public static let statusMaxLength = 4096
 
     /// The same rule as the server's pullCord: a new colour starts a new period, and your status stays with you
     /// through amber, red and off but clears when you go back to green. Applied locally the moment you change your light.
