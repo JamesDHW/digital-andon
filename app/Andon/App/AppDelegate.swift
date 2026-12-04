@@ -44,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // A standard account can't update an app in /Applications: offer the move to ~/Applications first.
+        if environment.hasUpdateFeed && AppRelocator.relocateIfNeeded() { return }
         NSApp.mainMenu = EditMenu.make()
         let dropdown = DropdownView(
             teamStore: teamStore,

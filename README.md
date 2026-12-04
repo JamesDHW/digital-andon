@@ -10,7 +10,7 @@ The people who follow them see it straight away in their Mac menu bar, and someo
 
 ## Quick start
 
-Install: `brew install --cask JamesDHW/tap/digital-andon`.
+Install: `brew install --cask JamesDHW/tap/digital-andon`. It updates itself. If your account isn't an admin on your Mac (being in sudoers doesn't count), it can't update itself in `/Applications`, so on first launch it offers to move itself into the Applications folder in your home folder, where it can; a copy left behind just opens the moved one. To skip that step, install there directly: `brew install --cask --appdir=~/Applications JamesDHW/tap/digital-andon`.
 
 **Note**: sign-in to this service is restricted to Theodo domains.
 
