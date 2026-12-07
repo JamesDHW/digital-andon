@@ -34,11 +34,10 @@ struct DropdownView: View {
                     actions.closeDropdown()
                 }
             )
-        case let .items(returnsToTeam, isGoingGreen):
+        case let .items(returnsToTeam):
             ItemsPromptView(
                 items: teamStore.state?.yourItems ?? [],
-                isGoingGreen: isGoingGreen,
-                flashingItemID: teamStore.flashingItemID,
+                focus: actions.itemFocus,
                 actions: actions,
                 onCancel: {
                     if returnsToTeam { return navigation.page = .team }
@@ -72,7 +71,7 @@ struct DropdownView: View {
                 }
             }
             Divider()
-            OwnLightControl(state: teamStore.state, flashingItemID: teamStore.flashingItemID, actions: actions)
+            OwnLightControl(state: teamStore.state, focus: actions.itemFocus, actions: actions)
             Divider()
             footer
         }

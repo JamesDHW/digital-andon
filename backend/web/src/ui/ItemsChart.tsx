@@ -7,6 +7,7 @@ import type { ItemBar, ItemLane } from "../domain/itemHistory.js";
 import { lightName } from "../domain/lightNames.js";
 import type { TimeRange } from "../domain/timeRange.js";
 import { Avatar } from "./Avatar.js";
+import { DayCuts } from "./DayCuts.js";
 import { Hint } from "./Hint.js";
 import { LinkedText } from "./LinkedText.js";
 import { BAND_FILL, SIGNAL_COLOUR } from "./ui.constants.js";
@@ -14,14 +15,15 @@ import { BAND_FILL, SIGNAL_COLOUR } from "./ui.constants.js";
 type ItemsChartProps = {
   readonly lanes: readonly ItemLane[];
   readonly range: TimeRange;
+  readonly isWorkHoursOnly: boolean;
   readonly now: number;
   readonly width: number;
 };
 
 /** One lane per person. Each item is a bar from when it was added to when it was dismissed, stacked so the lane's
  * height at any moment is how many things they were waiting on. Hover a bar for what it was. */
-export const ItemsChart = ({ lanes, range, now, width }: ItemsChartProps): ReactElement => {
-  const layout = layoutChart(range, width);
+export const ItemsChart = ({ lanes, range, isWorkHoursOnly, now, width }: ItemsChartProps): ReactElement => {
+  const layout = layoutChart(range, width, isWorkHoursOnly);
   const tops = lanes.map((_, index) => totalHeight(lanes.slice(0, index)));
   const height = totalHeight(lanes) + ITEM_AXIS_HEIGHT;
   return (
@@ -30,6 +32,7 @@ export const ItemsChart = ({ lanes, range, now, width }: ItemsChartProps): React
         <Lane key={lane.member.id} lane={lane} top={tops[index] ?? 0} layout={layout} now={now} />
       ))}
       <svg className="pointer-events-none absolute inset-0" width={layout.width} height={height}>
+        <DayCuts cuts={layout.cuts} top={0} bottom={height - ITEM_AXIS_HEIGHT} />
         {layout.ticks.map((tick) => (
           <text key={tick.x} x={tick.x} y={height - ITEM_AXIS_HEIGHT + 18} textAnchor="middle" fontSize={11} fill="var(--ink-muted)">
             {tick.label}

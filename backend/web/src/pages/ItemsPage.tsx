@@ -6,6 +6,7 @@ import { formatDuration } from "../domain/format.js";
 import { itemLanes, summariseItems, type ItemSummary } from "../domain/itemHistory.js";
 import { resolveWindow, windowFromQuery, windowToQuery, type TimeWindow } from "../domain/timeRange.js";
 import { LIVE_WINDOW_REFRESH_MS } from "../domain/web.constants.js";
+import { isWorkHoursOnly, workHoursToQuery } from "../domain/workHours.js";
 import { useElementWidth } from "../hooks/useElementWidth.js";
 import { useItemHistory } from "../hooks/useItemHistory.js";
 import { useNow } from "../hooks/useNow.js";
@@ -13,6 +14,7 @@ import type { Route } from "../hooks/useRoute.js";
 import { ItemsChart } from "../ui/ItemsChart.js";
 import { PeoplePicker } from "../ui/PeoplePicker.js";
 import { TimeRangePicker } from "../ui/TimeRangePicker.js";
+import { WorkHoursToggle } from "../ui/WorkHoursToggle.js";
 
 type ItemsPageProps = {
   readonly token: string;
@@ -32,10 +34,12 @@ export const ItemsPage = ({ token, route, snapshot, liveSince, onSignedOut }: It
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const items = history?.items ?? [];
   const members = snapshot.members.filter((member) => people.includes(member.id));
-  const update = (changedPeople: readonly MemberId[], changedWindow: TimeWindow): void =>
-    route.replaceQuery({ people: changedPeople.join(","), ...windowToQuery(changedWindow) });
-  const handlePeople = (changed: readonly MemberId[]): void => update(changed, window);
-  const handleWindow = (changed: TimeWindow): void => update(people, changed);
+  const isWorkHours = isWorkHoursOnly(route.query);
+  const update = (changedPeople: readonly MemberId[], changedWindow: TimeWindow, changedWorkHours: boolean): void =>
+    route.replaceQuery({ people: changedPeople.join(","), ...windowToQuery(changedWindow), ...workHoursToQuery(changedWorkHours) });
+  const handlePeople = (changed: readonly MemberId[]): void => update(changed, window, isWorkHours);
+  const handleWindow = (changed: TimeWindow): void => update(people, changed, isWorkHours);
+  const handleWorkHours = (changed: boolean): void => update(people, window, changed);
   const canDraw = width > 0 && members.length > 0;
   return (
     <div className="p-8">
@@ -44,6 +48,7 @@ export const ItemsPage = ({ token, route, snapshot, liveSince, onSignedOut }: It
         <div className="flex flex-wrap gap-2">
           <PeoplePicker members={snapshot.members} selected={people} follows={snapshot.follows} onChange={handlePeople} />
           <TimeRangePicker window={window} range={range} onChange={handleWindow} />
+          <WorkHoursToggle isChecked={isWorkHours} onChange={handleWorkHours} />
         </div>
       </header>
       <div className="mb-6">
@@ -51,7 +56,7 @@ export const ItemsPage = ({ token, route, snapshot, liveSince, onSignedOut }: It
       </div>
       <div ref={ref} className="rounded-lg border border-border bg-surface-raised p-4">
         {problem !== null && <p className="text-sm text-ink-secondary">{problem}</p>}
-        {canDraw && <ItemsChart lanes={itemLanes(members, items, range, now)} range={range} now={now} width={Math.max(width - 32, 0)} />}
+        {canDraw && <ItemsChart lanes={itemLanes(members, items, range, now)} range={range} isWorkHoursOnly={isWorkHours} now={now} width={Math.max(width - 32, 0)} />}
         {history?.items.length === 0 && <p className="mt-3 text-sm text-ink-muted">Nobody here was waiting on anything in this window.</p>}
         {history?.isTruncated === true && <p className="mt-3 text-sm text-ink-muted">There were more items than can be shown. Choose a shorter window or fewer people.</p>}
         {isLoading && <p className="mt-2 text-xs text-ink-muted">Loading…</p>}

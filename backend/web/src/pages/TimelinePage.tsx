@@ -11,10 +11,12 @@ import { blockStats } from "../domain/stats.js";
 import { buildTimeline, type PersonTimeline } from "../domain/timeline.js";
 import { resolveWindow, windowFromQuery, windowToQuery, type TimeWindow } from "../domain/timeRange.js";
 import { LIVE_WINDOW_REFRESH_MS } from "../domain/web.constants.js";
+import { isWorkHoursOnly, workHoursToQuery } from "../domain/workHours.js";
 import { PeoplePicker } from "../ui/PeoplePicker.js";
 import { StatTiles } from "../ui/StatTiles.js";
 import { TimelineChart } from "../ui/TimelineChart.js";
 import { TimeRangePicker } from "../ui/TimeRangePicker.js";
+import { WorkHoursToggle } from "../ui/WorkHoursToggle.js";
 
 type TimelinePageProps = {
   readonly token: string;
@@ -36,10 +38,12 @@ export const TimelinePage = ({ token, route, snapshot, liveSince, onSignedOut }:
     const member = memberById(snapshot.members, memberHistory.memberId);
     return member === null ? [] : [buildTimeline(member, memberHistory, range, Date.now())];
   });
-  const update = (changedPeople: readonly MemberId[], changedWindow: TimeWindow): void =>
-    route.replaceQuery({ people: changedPeople.join(","), ...windowToQuery(changedWindow) });
-  const handlePeople = (changed: readonly MemberId[]): void => update(changed, window);
-  const handleWindow = (changed: TimeWindow): void => update(people, changed);
+  const isWorkHours = isWorkHoursOnly(route.query);
+  const update = (changedPeople: readonly MemberId[], changedWindow: TimeWindow, changedWorkHours: boolean): void =>
+    route.replaceQuery({ people: changedPeople.join(","), ...windowToQuery(changedWindow), ...workHoursToQuery(changedWorkHours) });
+  const handlePeople = (changed: readonly MemberId[]): void => update(changed, window, isWorkHours);
+  const handleWindow = (changed: TimeWindow): void => update(people, changed, isWorkHours);
+  const handleWorkHours = (changed: boolean): void => update(people, window, changed);
   const canDraw = width > 0 && people.length > 0;
   const isUpToNow = range.to >= now;
   const memberOfTeam = (memberId: MemberId): Member | null => memberById(snapshot.members, memberId);
@@ -51,6 +55,7 @@ export const TimelinePage = ({ token, route, snapshot, liveSince, onSignedOut }:
         <div className="flex flex-wrap gap-2">
           <PeoplePicker members={snapshot.members} selected={people} follows={snapshot.follows} onChange={handlePeople} />
           <TimeRangePicker window={window} range={range} onChange={handleWindow} />
+          <WorkHoursToggle isChecked={isWorkHours} onChange={handleWorkHours} />
         </div>
       </header>
       <div className="mb-6">
@@ -59,7 +64,7 @@ export const TimelinePage = ({ token, route, snapshot, liveSince, onSignedOut }:
       <div ref={ref} className="rounded-lg border border-border bg-surface-raised p-4">
         {problem !== null && <p className="text-sm text-ink-secondary">{problem}</p>}
         {people.length === 0 && <p className="py-16 text-center text-sm text-ink-muted">Pick people to see their lights over time.</p>}
-        {canDraw && <TimelineChart timelines={timelines} range={range} width={width - 32} helpersOf={currentHelpers} memberOf={memberOfTeam} />}
+        {canDraw && <TimelineChart timelines={timelines} range={range} isWorkHoursOnly={isWorkHours} width={width - 32} helpersOf={currentHelpers} memberOf={memberOfTeam} />}
         {history?.isTruncated === true && <p className="mt-2 text-xs text-ink-muted">This window has more changes than can be shown. Choose a shorter one to see them all.</p>}
         {isLoading && <p className="mt-2 text-xs text-ink-muted">Loading…</p>}
       </div>

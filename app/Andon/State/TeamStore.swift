@@ -8,8 +8,6 @@ final class TeamStore: ObservableObject {
     @Published private(set) var state: TeamState?
     @Published private(set) var connection: ConnectionState = .signedOut
     @Published private(set) var lastProblem: String?
-    /// The item that just stopped a shortcut from lowering your light, highlighted for a moment wherever it's shown.
-    @Published private(set) var flashingItemID: Int?
 
     /// Called with the state before and after every change, including a reconnect's fresh hello.
     var onStateChange: ((TeamState?, TeamState) -> Void)?
@@ -20,7 +18,6 @@ final class TeamStore: ObservableObject {
     private var lastKnownState: TeamState?
     /// Your light as you've just set it, shown here (over anything the server says) until it has been sent.
     private var localLight: Light?
-    private var flashTask: Task<Void, Never>?
 
     init(realtime: RealtimeClient) {
         self.realtime = realtime
@@ -66,16 +63,6 @@ final class TeamStore: ObservableObject {
 
     func clearProblem() {
         lastProblem = nil
-    }
-
-    func flash(_ itemID: Int) {
-        flashingItemID = itemID
-        flashTask?.cancel()
-        flashTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(AppConstants.itemFlashSeconds * 1_000_000_000))
-            guard !Task.isCancelled else { return }
-            self?.flashingItemID = nil
-        }
     }
 
     private func apply(_ message: ServerMessage) {

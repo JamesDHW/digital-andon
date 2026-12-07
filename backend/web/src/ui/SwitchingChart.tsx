@@ -9,6 +9,7 @@ import type { WithSpan } from "../domain/switching.js";
 import type { PersonTimeline, TimelineSegment } from "../domain/timeline.js";
 import type { TimeRange } from "../domain/timeRange.js";
 import { Avatar } from "./Avatar.js";
+import { DayCuts } from "./DayCuts.js";
 import { Hint } from "./Hint.js";
 import { LinkedText } from "./LinkedText.js";
 import { BAND_FILL, SIGNAL_COLOUR } from "./ui.constants.js";
@@ -19,13 +20,14 @@ type SwitchingChartProps = {
   readonly joined: readonly PersonTimeline[];
   readonly spans: readonly WithSpan[];
   readonly range: TimeRange;
+  readonly isWorkHoursOnly: boolean;
   readonly width: number;
 };
 
 /** One swim lane per person, showing the context they had over time; the person is at the bottom. The line runs
  * through whoever they were with at each moment, so every switch is a jump between lanes. */
-export const SwitchingChart = ({ person, joined, spans, range, width }: SwitchingChartProps): ReactElement => {
-  const layout = layoutChart(range, width);
+export const SwitchingChart = ({ person, joined, spans, range, isWorkHoursOnly, width }: SwitchingChartProps): ReactElement => {
+  const layout = layoutChart(range, width, isWorkHoursOnly);
   const lanes = [...joined.toReversed(), person];
   const height = lanes.length * SWITCHING_LANE_HEIGHT + SWITCHING_AXIS_HEIGHT;
   const laneCentre = (memberId: MemberId | null): number => {
@@ -45,6 +47,7 @@ export const SwitchingChart = ({ person, joined, spans, range, width }: Switchin
         <Lane key={lane.member.id} lane={lane} index={index} layout={layout} />
       ))}
       <svg className="pointer-events-none absolute inset-0" width={layout.width} height={height} role="img" aria-label="Who they were with over time">
+        <DayCuts cuts={layout.cuts} top={0} bottom={lanes.length * SWITCHING_LANE_HEIGHT} />
         <path d={path} fill="none" stroke="var(--ink)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         <Axis layout={layout} top={lanes.length * SWITCHING_LANE_HEIGHT} />
       </svg>

@@ -7,14 +7,17 @@ struct ContextPromptView: View {
     let onSubmit: (String) -> Void
     let onCancel: () -> Void
 
+    /// One line to start; grows as the text wraps, up to three lines, then scrolls.
+    @State private var editorHeight: CGFloat = ContextEditor.singleLineHeight
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 OwnLightMark(colour: colour, side: 18)
                     .shadow(color: LightStyle.colour(colour).opacity(0.7), radius: 5)
                     .help(LightStyle.name(colour))
-                ContextEditor(text: current ?? "", onSubmit: onSubmit, onCancel: onCancel)
-                    .frame(height: 100)
+                ContextEditor(text: current ?? "", height: $editorHeight, onSubmit: onSubmit, onCancel: onCancel)
+                    .frame(height: editorHeight)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)
                     .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.06)))
@@ -53,33 +56,63 @@ struct KeyHint: View {
 
 private struct ContextEditor: NSViewRepresentable {
     let text: String
+    @Binding var height: CGFloat
     let onSubmit: (String) -> Void
     let onCancel: () -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    private static let font = NSFont.systemFont(ofSize: 16)
+    static var singleLineHeight: CGFloat { NSLayoutManager().defaultLineHeight(for: font) }
+
+    func makeCoordinator() -> Coordinator { Coordinator(height: $height) }
 
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSTextView.scrollableTextView()
         guard let editor = scroll.documentView as? NSTextView else { return scroll }
         editor.isRichText = false
         editor.drawsBackground = false
-        editor.font = .systemFont(ofSize: 16)
+        editor.font = Self.font
         editor.string = text
         editor.delegate = context.coordinator
         editor.setAccessibilityLabel("Context")
         scroll.drawsBackground = false
-        DispatchQueue.main.async { editor.window?.makeFirstResponder(editor) }
+        scroll.autohidesScrollers = true
+        DispatchQueue.main.async {
+            editor.window?.makeFirstResponder(editor)
+            context.coordinator.fitHeight(to: editor)
+        }
         return scroll
     }
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         context.coordinator.onSubmit = onSubmit
         context.coordinator.onCancel = onCancel
+        context.coordinator.height = $height
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate {
         var onSubmit: ((String) -> Void)?
         var onCancel: (() -> Void)?
+        var height: Binding<CGFloat>
+
+        init(height: Binding<CGFloat>) {
+            self.height = height
+        }
+
+        func textDidChange(_ notification: Notification) {
+            guard let editor = notification.object as? NSTextView else { return }
+            fitHeight(to: editor)
+        }
+
+        /// As many lines as the text wraps to, between one and the most the box shows before scrolling.
+        func fitHeight(to editor: NSTextView) {
+            guard let layoutManager = editor.layoutManager, let container = editor.textContainer, let font = editor.font else { return }
+            layoutManager.ensureLayout(for: container)
+            let lineHeight = layoutManager.defaultLineHeight(for: font)
+            let lines = min(max((layoutManager.usedRect(for: container).height / lineHeight).rounded(), 1), AppConstants.contextEditorMaxLines)
+            let fitted = lines * lineHeight + editor.textContainerInset.height * 2
+            guard abs(fitted - height.wrappedValue) > 0.5 else { return }
+            DispatchQueue.main.async { self.height.wrappedValue = fitted }
+        }
 
         func textView(_ textView: NSTextView, doCommandBy command: Selector) -> Bool {
             switch command {

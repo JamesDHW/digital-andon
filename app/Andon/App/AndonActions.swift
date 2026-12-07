@@ -7,6 +7,8 @@ import Combine
 final class AndonActions {
     let teamStore: TeamStore
     let sender: LightSender
+    /// Your work items' keyboard focus, and a light waiting on some of them being dismissed.
+    let itemFocus: ItemFocus
     var openOnboarding: () -> Void = {}
     /// Opens one of the app's own windows in front of everything, closing the popover without giving focus away.
     var openOwnWindow: (_ open: () -> Void) -> Void = { open in open() }
@@ -14,6 +16,8 @@ final class AndonActions {
     var showDropdown: (DropdownPage) -> Void = { _ in }
     var closeDropdown: () -> Void = {}
     var isDropdownShown: () -> Bool = { false }
+    /// The popover is open on the team page, where your work items are listed under your status.
+    var isTeamPageShown: () -> Bool = { false }
 
     /// Your light just before you joined someone, so locking your screen while you're with them can put it back.
     private var lightBeforeJoin: Light?
@@ -25,10 +29,12 @@ final class AndonActions {
     init(teamStore: TeamStore) {
         self.teamStore = teamStore
         self.sender = LightSender(teamStore: teamStore)
+        self.itemFocus = ItemFocus(teamStore: teamStore)
         connectionWatch = teamStore.$connection
             .filter { $0 == .connected }
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.restoreAfterUnlock() }
+        itemFocus.onUnblocked = { [weak self] colour, remaining in self?.applyLight(colour, raisedTo: Item.highestColour(remaining)) }
     }
 
     /// From the popover's buttons. Going Blocked asks for context straight away; it can be left empty.
@@ -36,29 +42,41 @@ final class AndonActions {
         changeOwnLight(to: colour)
     }
 
-    /// ⌃⌥↑ / ⌃⌥↓: step the light you chose up or down. Your items can hold what everyone sees higher.
+    /// ⌃⌥↑ / ⌃⌥↓: step the light everyone sees up or down. While you're off, either one switches you on at the lowest
+    /// light your work items allow: Clear, held up to your most blocking item's colour until it's dismissed.
     func cycle(_ direction: CycleDirection) {
         guard let light = teamStore.yourLight else { return }
-        changeOwnLight(to: LightCycle.next(after: light.chosenColour, direction))
+        guard light.colour != .off else { return applyLight(.green, raisedTo: Item.highestColour(yourItems)) }
+        changeOwnLight(to: LightCycle.next(after: light.colour, direction))
     }
 
-    /// Going Clear while you're still waiting on something never drops it silently: the items page opens with
-    /// "Dismiss all and go green" ready for ↩. If an item stops a change from showing, that item flashes.
+    /// A work item holds your light at least at its own colour, so nothing is ever dropped by changing your light. Asking
+    /// for lower flashes the items in the way, on the team page if it's open and otherwise on the items page, and the
+    /// light goes through once they're dismissed.
     private func changeOwnLight(to colour: Colour) {
-        let hasItems = !(teamStore.state?.yourItems.isEmpty ?? true)
-        if colour == .green && hasItems {
-            return showDropdown(.items(returnsToTeam: isDropdownShown(), isGoingGreen: true))
-        }
-        let before = teamStore.yourLight
-        sender.pull(colour)
-        askForContextIfNewlyBlocked(before?.colour)
-        flashIfHeldByItem(before)
+        let blocking = Item.blocking(yourItems, from: colour)
+        guard blocking.isEmpty else { return askToDismiss(blocking, toShow: colour) }
+        itemFocus.cancel()
+        applyLight(colour, raisedTo: Item.highestColour(yourItems))
     }
 
-    private func flashIfHeldByItem(_ before: Light?) {
-        guard let before, let after = teamStore.yourLight, after.chosenColour != before.chosenColour, after.colour == before.colour else { return }
-        guard after.isHeldByItem, let holdingItem = teamStore.state?.yourItems.first else { return }
-        teamStore.flash(holdingItem.id)
+    private func askToDismiss(_ blocking: [Item], toShow colour: Colour) {
+        itemFocus.block(colour, by: blocking)
+        guard !isTeamPageShown() else { return }
+        showDropdown(.items(returnsToTeam: isDropdownShown()))
+    }
+
+    private func applyLight(_ colour: Colour, raisedTo: Colour?) {
+        let before = teamStore.yourLight?.colour
+        sender.pull(colour, raisedTo: raisedTo)
+        askForContextIfNewlyBlocked(before)
+    }
+
+    var yourItems: [Item] { teamStore.state?.yourItems ?? [] }
+
+    /// The popover closed: a light still waiting on items being dismissed is forgotten.
+    func dropdownClosed() {
+        itemFocus.cancel()
     }
 
     /// ⌃⌥O: off hides you from everyone's menu bar; pressing it again switches you back on as Clear.

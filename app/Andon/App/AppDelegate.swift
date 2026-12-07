@@ -83,6 +83,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         actions.showDropdown = { [weak statusItemController] page in statusItemController?.show(page) }
         actions.closeDropdown = { [weak statusItemController] in statusItemController?.closeDropdown() }
         actions.isDropdownShown = { [weak statusItemController] in statusItemController?.isDropdownShown ?? false }
+        let navigation = self.navigation
+        actions.isTeamPageShown = { [weak statusItemController] in
+            statusItemController?.isDropdownShown == true && navigation.page == .team
+        }
+        let andonActions = actions
+        statusItemController.onClose = { [weak andonActions] in andonActions?.dropdownClosed() }
     }
 
     private func wireNotifications() {

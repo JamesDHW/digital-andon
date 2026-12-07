@@ -5,6 +5,7 @@ import type { Colour } from "@backend/domain/colour.js";
 import { formatTick } from "./format.js";
 import type { PersonTimeline, TimelineSegment } from "./timeline.js";
 import type { TimeRange } from "./timeRange.js";
+import { workHoursScale } from "./workHours.js";
 import { CHART_BAND_ORDER, CHART_HEIGHT, CHART_MARGIN, CHART_TICK_SPACING } from "./chart.constants.js";
 
 export type ChartBand = {
@@ -33,20 +34,22 @@ export type ChartLayout = {
   readonly bands: readonly ChartBand[];
   readonly ticks: readonly ChartTick[];
   readonly weekends: readonly ChartSpan[];
+  /** With work hours only: where each night or weekend was cut out of the axis. */
+  readonly cuts: readonly number[];
   readonly x: (milliseconds: number) => number;
   readonly timeAt: (pixel: number) => number;
 };
 
-/** Red on top, amber in the middle, green at the bottom; the time axis picks hours, days or months to fit the width. */
-export const layoutChart = (range: TimeRange, width: number): ChartLayout => {
+/** Red on top, amber in the middle, green at the bottom; the time axis picks hours, days or months to fit the width.
+ * With `isWorkHoursOnly`, nights and weekends are cut out of the axis, with a thin gap where each one was. */
+export const layoutChart = (range: TimeRange, width: number, isWorkHoursOnly = false): ChartLayout => {
   const plotLeft = CHART_MARGIN.left;
   const plotRight = Math.max(plotLeft + 1, width - CHART_MARGIN.right);
   const plotTop = CHART_MARGIN.top;
   const plotBottom = CHART_HEIGHT - CHART_MARGIN.bottom;
-  const scale = scaleTime().domain([new Date(range.from), new Date(range.to)]).range([plotLeft, plotRight]);
   const bandHeight = (plotBottom - plotTop) / CHART_BAND_ORDER.length;
-  const x = (milliseconds: number): number => scale(new Date(milliseconds));
-  return {
+  const maxTicks = Math.max(2, Math.floor((plotRight - plotLeft) / CHART_TICK_SPACING));
+  const frame = {
     width,
     height: CHART_HEIGHT,
     plotLeft,
@@ -54,8 +57,17 @@ export const layoutChart = (range: TimeRange, width: number): ChartLayout => {
     plotTop,
     plotBottom,
     bands: CHART_BAND_ORDER.map((colour, index) => ({ colour, top: plotTop + index * bandHeight, height: bandHeight })),
-    ticks: scale.ticks(Math.max(2, Math.floor((plotRight - plotLeft) / CHART_TICK_SPACING))).map((date) => ({ x: scale(date), label: formatTick(date) })),
+  };
+  const workHours = isWorkHoursOnly ? workHoursScale(range, plotLeft, plotRight, maxTicks) : null;
+  if (workHours !== null) return { ...frame, x: workHours.x, timeAt: workHours.timeAt, ticks: workHours.ticks, weekends: [], cuts: workHours.cuts };
+
+  const scale = scaleTime().domain([new Date(range.from), new Date(range.to)]).range([plotLeft, plotRight]);
+  const x = (milliseconds: number): number => scale(new Date(milliseconds));
+  return {
+    ...frame,
+    ticks: scale.ticks(maxTicks).map((date) => ({ x: scale(date), label: formatTick(date) })),
     weekends: weekendSpans(range).map((span) => ({ left: x(span.from), width: x(span.to) - x(span.from) })),
+    cuts: [],
     x,
     timeAt: (pixel: number) => scale.invert(Math.min(Math.max(pixel, plotLeft), plotRight)).getTime(),
   };

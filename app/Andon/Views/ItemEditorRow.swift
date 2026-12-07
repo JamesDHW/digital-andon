@@ -18,17 +18,17 @@ struct ItemColourToggle: View {
     }
 }
 
-/// One of your items: click the colour to flip it, edit the text and press ↩, or dismiss it.
+/// One of your work items: click the colour to flip it, edit the text and press ↩, or dismiss it.
 struct ItemEditorRow: View {
     let item: Item
-    let isFlashing: Bool
+    let highlight: ItemHighlight
     let actions: AndonActions
 
     @State private var text: String
 
-    init(item: Item, isFlashing: Bool, actions: AndonActions) {
+    init(item: Item, highlight: ItemHighlight, actions: AndonActions) {
         self.item = item
-        self.isFlashing = isFlashing
+        self.highlight = highlight
         self.actions = actions
         _text = State(initialValue: item.text)
     }
@@ -40,30 +40,18 @@ struct ItemEditorRow: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
                 .onSubmit { actions.updateItem(item, colour: item.colour, text: text) }
+            ForEach(ContextLinks.links(in: item.text), id: \.self) { url in
+                Link(destination: url) { Image(systemName: "arrow.up.right.square") }
+                    .help(url.absoluteString)
+            }
             if item.isFromAutomation {
                 Image(systemName: "gearshape.2").foregroundStyle(.secondary).help("Added by \(item.source)")
             }
-            Button { actions.dismissItem(item) } label: {
-                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-            }
-            .buttonStyle(.plain)
-            .help("Dismiss")
+            DismissItemButton(isFocused: highlight == .selected) { actions.dismissItem(item) }
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 4)
-        .background(ItemFlash(colour: item.colour, isFlashing: isFlashing))
+        .background(ItemHighlightBackground(colour: item.colour, highlight: highlight))
         .onChange(of: item.text) { _, latest in text = latest }
-    }
-}
-
-/// Highlights the item that held your light up when a shortcut couldn't lower it.
-struct ItemFlash: View {
-    let colour: Colour
-    let isFlashing: Bool
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 7, style: .continuous)
-            .fill(LightStyle.colour(colour).opacity(isFlashing ? 0.35 : 0))
-            .animation(.easeOut(duration: 0.25), value: isFlashing)
     }
 }

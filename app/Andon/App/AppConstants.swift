@@ -25,8 +25,14 @@ enum AppConstants {
     static let statusItemPadding: CGFloat = 8
     /// Changes to your light show on your screen at once and reach the team after this long without another change.
     static let lightSendDelaySeconds: TimeInterval = 3
-    /// How long an item that holds your light up stays highlighted after a shortcut couldn't lower it.
-    static let itemFlashSeconds: TimeInterval = 1.2
+    /// The context box grows with its text up to this many lines, then scrolls.
+    static let contextEditorMaxLines: CGFloat = 3
+    /// Lights your work items don't allow, on Your Status.
+    static let blockedLightOpacity: Double = 0.35
+    /// The double flash of the work items in the way of the light you asked for.
+    static let itemBlinkCount = 2
+    static let itemBlinkOnNanoseconds: UInt64 = 130_000_000
+    static let itemBlinkOffNanoseconds: UInt64 = 90_000_000
     /// Other people's items shown under their name before "+N more".
     static let itemsShownPerPerson = 3
     static let itemsMaxHeight: CGFloat = 240

@@ -38,6 +38,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     var isDropdownShown: Bool { popover.isShown }
+    var onClose: () -> Void = {}
 
     /// Opens the popover on a page, or switches page if it's already open.
     func show(_ page: DropdownPage) {
@@ -81,6 +82,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         lastClosedAt = Date()
         navigation.page = .team
         focus.popoverDidClose()
+        onClose()
     }
 
     private func configurePopover(with dropdown: DropdownView) {

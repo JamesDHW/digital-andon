@@ -36,6 +36,15 @@ final class ItemsTests: XCTestCase {
         XCTAssertEqual(Item.effectiveColour(.amber, raisedTo: nil), .amber)
     }
 
+    func testOnlyMoreUrgentItemsBlockALightAndOffIsAlwaysAllowed() {
+        let review = Item(id: 1, memberId: priya, colour: .amber, text: "Review", createdAt: 1)
+        let staging = Item(id: 2, memberId: priya, colour: .red, text: "Staging", createdAt: 2)
+        XCTAssertEqual(Item.blocking([review, staging], from: .green), [staging, review])
+        XCTAssertEqual(Item.blocking([review, staging], from: .amber), [staging])
+        XCTAssertEqual(Item.blocking([review, staging], from: .red), [])
+        XCTAssertEqual(Item.blocking([review, staging], from: .off), [])
+    }
+
     func testStepsTheLightYouChoseWhileAnItemHoldsWhatEveryoneSees() {
         let red = Fixtures.light("Priya", .red, since: 1, status: "Staging is down")
         let lowered = red.pulled(.amber, raisedTo: .red, atMilliseconds: 10)

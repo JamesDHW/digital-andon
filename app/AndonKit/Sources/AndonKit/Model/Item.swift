@@ -44,6 +44,13 @@ public struct Item: Codable, Equatable, Identifiable, Sendable {
         return Severity(of: raisedTo) < Severity(of: own) ? raisedTo : own
     }
 
+    /// The items that stop you showing `colour`: everything more urgent than it. Off is always allowed, since items
+    /// never switch anyone on. Most blocking first.
+    public static func blocking(_ items: [Item], from colour: Colour) -> [Item] {
+        guard colour != .off else { return [] }
+        return sorted(items).filter { Severity(of: $0.colour) < Severity(of: colour) }
+    }
+
     /// New items start Disrupted; clicking the colour flips between Disrupted and Blocked.
     public static let defaultColour: Colour = .amber
 

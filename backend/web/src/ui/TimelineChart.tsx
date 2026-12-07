@@ -9,6 +9,7 @@ import { lightDescription, lightName } from "../domain/lightNames.js";
 import { lastWorkingSegment, type PersonTimeline } from "../domain/timeline.js";
 import type { TimeRange } from "../domain/timeRange.js";
 import { AvatarGroup } from "./AvatarGroup.js";
+import { DayCuts } from "./DayCuts.js";
 import { Hint } from "./Hint.js";
 import { JoinMarks } from "./JoinMarks.js";
 import { Readout } from "./TimelineReadout.js";
@@ -17,6 +18,7 @@ import { BAND_FILL, SIGNAL_COLOUR } from "./ui.constants.js";
 type TimelineChartProps = {
   readonly timelines: readonly PersonTimeline[];
   readonly range: TimeRange;
+  readonly isWorkHoursOnly: boolean;
   readonly width: number;
   /** Who is with each person right now; only passed when the window runs up to now. */
   readonly helpersOf: (memberId: MemberId) => readonly Companion[];
@@ -25,10 +27,10 @@ type TimelineChartProps = {
 
 /** Blocked on top, Disrupted in the middle, Clear at the bottom. Each line runs back in time from the person's face.
  * Time Blocked with nobody there is drawn darker and thicker, and helpers' faces mark where they joined and left. */
-export const TimelineChart = ({ timelines, range, width, helpersOf, memberOf }: TimelineChartProps): ReactElement => {
+export const TimelineChart = ({ timelines, range, isWorkHoursOnly, width, helpersOf, memberOf }: TimelineChartProps): ReactElement => {
   const [hoverTime, setHoverTime] = useState<number | null>(null);
   const [focusedId, setFocusedId] = useState<MemberId | null>(null);
-  const layout = layoutChart(range, width);
+  const layout = layoutChart(range, width, isWorkHoursOnly);
   const laneCount = timelines.length;
   const track = (event: MouseEvent<SVGRectElement>): void => {
     const bounds = event.currentTarget.ownerSVGElement?.getBoundingClientRect();
@@ -116,6 +118,7 @@ const Backdrop = ({ layout }: BackdropProps): ReactElement => (
     {layout.weekends.map((weekend) => (
       <rect key={weekend.left} x={weekend.left} y={layout.plotTop} width={weekend.width} height={layout.plotBottom - layout.plotTop} fill="var(--weekend)" />
     ))}
+    <DayCuts cuts={layout.cuts} top={layout.plotTop} bottom={layout.plotBottom} />
     <line x1={layout.plotLeft} x2={layout.plotRight} y1={layout.plotBottom} y2={layout.plotBottom} stroke="var(--border)" />
     {layout.ticks.map((tick) => (
       <g key={tick.x}>

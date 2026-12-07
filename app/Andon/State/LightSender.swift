@@ -15,9 +15,13 @@ final class LightSender {
         self.teamStore = teamStore
     }
 
-    /// Changes the light you chose; everyone sees the higher of it and your items.
+    /// Changes the light you chose; everyone sees the higher of it and your items. `raisedTo` overrides your items'
+    /// colour when some have just been dismissed and the server hasn't said so yet.
     func pull(_ colour: Colour) {
-        let raisedTo = itemColour
+        pull(colour, raisedTo: itemColour)
+    }
+
+    func pull(_ colour: Colour, raisedTo: Colour?) {
         change { light in light.pulled(colour, raisedTo: raisedTo, atMilliseconds: Self.nowInMilliseconds) }
     }
 
