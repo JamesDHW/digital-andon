@@ -51,8 +51,9 @@ const Tile = ({ tile, now, onOpen }: TileProps): ReactElement => {
   const isAway = !tile.isOnline || tile.light.colour === "off";
   return (
     <Hint content={<TileDetails tile={tile} now={now} />}>
-      <button type="button" onClick={handleOpen} aria-label={`${tile.member.name}: ${lightName(tile.light.colour)}`} className="rounded-full">
+      <button type="button" onClick={handleOpen} aria-label={`${tile.member.name}: ${lightName(tile.light.colour)}`} className="flex flex-col items-center gap-1 rounded-full">
         <AvatarGroup member={tile.member} colour={tile.light.colour} size={84} isBreathing={tile.isBreathing} isFaded={isAway} helpers={tile.helpers} />
+        {tile.items.length > 0 && <span className="text-xs text-ink-muted">{tile.items.length} waiting</span>}
       </button>
     </Hint>
   );
@@ -76,5 +77,18 @@ const TileDetails = ({ tile, now }: TileDetailsProps): ReactElement => (
       </span>
     )}
     {tile.helpers.length > 0 && <span className="mt-1 block text-ink-secondary">Joined by {tile.helpers.map((helper) => helper.member.name).join(", ")}</span>}
+    {tile.items.length > 0 && (
+      <span className="mt-2 block border-t border-border pt-2">
+        <span className="block text-xs text-ink-muted">Waiting on</span>
+        {tile.items.map((waiting) => (
+          <span key={waiting.id} className="mt-1 flex items-start gap-1.5">
+            <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ background: SIGNAL_COLOUR[waiting.colour] }} aria-label={lightName(waiting.colour)} />
+            <span className="line-clamp-2 break-words">
+              <LinkedText text={waiting.text} />
+            </span>
+          </span>
+        ))}
+      </span>
+    )}
   </span>
 );

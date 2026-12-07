@@ -3,6 +3,7 @@ import type { MemberId } from "../domain/memberId.js";
 import type { ClientMessage } from "../protocol/clientMessage.js";
 import type { Delivery } from "../protocol/serverMessage.js";
 import { followMember, unfollowMember } from "./followCommands.js";
+import { addItem, dismissItem, dismissItems, updateItem } from "./items/itemCommands.js";
 import { joinMember, leaveMember } from "./joins/joinCommands.js";
 import { pullLight, setLightStatus } from "./lightCommands.js";
 import type { TeamDependencies } from "./teamDependencies.js";
@@ -25,6 +26,14 @@ export const handleClientMessage = (
       return joinMember(dependencies, senderId, message.memberId);
     case "leave":
       return leaveMember(dependencies, senderId);
+    case "addItem":
+      return addItem(dependencies, senderId, { colour: message.colour, rawText: message.text });
+    case "updateItem":
+      return updateItem(dependencies, senderId, message.id, { colour: message.colour, rawText: message.text });
+    case "dismissItem":
+      return dismissItem(dependencies, senderId, message.id);
+    case "dismissItems":
+      return dismissItems(dependencies, senderId);
     default:
       return message satisfies never;
   }

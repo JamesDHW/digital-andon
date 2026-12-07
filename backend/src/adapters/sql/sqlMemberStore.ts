@@ -45,5 +45,14 @@ const removeMemberRows = (sql: SqlExecutor, memberId: MemberId): undefined | And
   const lightRemoved = runStatement(sql, "DELETE FROM lights WHERE member_id = ?", memberId);
   if (lightRemoved instanceof Error) return lightRemoved;
 
+  const ownLightRemoved = runStatement(sql, "DELETE FROM own_lights WHERE member_id = ?", memberId);
+  if (ownLightRemoved instanceof Error) return ownLightRemoved;
+
+  const itemsRemoved = runStatement(sql, "DELETE FROM items WHERE member_id = ?", memberId);
+  if (itemsRemoved instanceof Error) return itemsRemoved;
+
+  const tokensRemoved = runStatement(sql, "DELETE FROM api_tokens WHERE member_id = ?", memberId);
+  if (tokensRemoved instanceof Error) return tokensRemoved;
+
   return runStatement(sql, "DELETE FROM members WHERE id = ?", memberId);
 };

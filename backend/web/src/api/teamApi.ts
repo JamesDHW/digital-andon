@@ -5,7 +5,19 @@ import type { TimeRange } from "../domain/timeRange.js";
 import { joinCsvPages } from "../domain/csvPages.js";
 import { EVENT_PAGE_COUNT_HEADER, EVENT_PAGE_LIMIT, EVENT_PAGE_NEXT_HEADER } from "./api.constants.js";
 import { get, requestJson, requestNothing, requestTextResponse } from "./apiClient.js";
-import { historySchema, settingsSchema, snapshotSchema, type History, type TeamSettings } from "./schemas.js";
+import {
+  createdTokenSchema,
+  historySchema,
+  itemHistorySchema,
+  settingsSchema,
+  snapshotSchema,
+  tokenListSchema,
+  type CreatedToken,
+  type History,
+  type ItemHistory,
+  type TeamSettings,
+  type TokenSummary,
+} from "./schemas.js";
 
 export const fetchSnapshot = (token: string): Promise<TeamSnapshot | AndonError> => requestJson(get("/team/snapshot", token), snapshotSchema);
 
@@ -13,6 +25,23 @@ export const fetchHistory = (token: string, range: TimeRange, memberIds: readonl
   const query = new URLSearchParams({ from: String(Math.round(range.from)), to: String(Math.round(range.to)), memberIds: memberIds.join(",") });
   return requestJson(get(`/team/history?${query.toString()}`, token), historySchema);
 };
+
+export const fetchItemHistory = (token: string, range: TimeRange, memberIds: readonly MemberId[]): Promise<ItemHistory | AndonError> => {
+  const query = new URLSearchParams({ from: String(Math.round(range.from)), to: String(Math.round(range.to)), memberIds: memberIds.join(",") });
+  return requestJson(get(`/team/items?${query.toString()}`, token), itemHistorySchema);
+};
+
+export const fetchTokens = async (token: string): Promise<readonly TokenSummary[] | AndonError> => {
+  const listed = await requestJson(get("/me/tokens", token), tokenListSchema);
+  if (listed instanceof AndonError) return listed;
+  return listed.tokens;
+};
+
+export const createToken = (token: string, name: string): Promise<CreatedToken | AndonError> =>
+  requestJson({ method: "POST", path: "/me/tokens", token, body: { name } }, createdTokenSchema);
+
+export const revokeToken = (token: string, id: number): Promise<undefined | AndonError> =>
+  requestNothing({ method: "DELETE", path: `/me/tokens/${String(id)}`, token, body: undefined });
 
 export type CsvFilters = {
   readonly range: TimeRange;

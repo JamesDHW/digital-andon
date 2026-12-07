@@ -7,13 +7,16 @@ public struct TeamState: Equatable, Sendable {
     public let lights: [MemberID: Light]
     public let follows: [MemberID]
     public let online: Set<MemberID>
+    /// Each person's open items.
+    public let items: [MemberID: [Item]]
 
-    public init(you: MemberID, members: [MemberID: Member], lights: [MemberID: Light], follows: [MemberID], online: Set<MemberID>) {
+    public init(you: MemberID, members: [MemberID: Member], lights: [MemberID: Light], follows: [MemberID], online: Set<MemberID>, items: [MemberID: [Item]] = [:]) {
         self.you = you
         self.members = members
         self.lights = lights
         self.follows = follows
         self.online = online
+        self.items = items
     }
 
     public init(hello: Hello) {
@@ -22,7 +25,8 @@ public struct TeamState: Equatable, Sendable {
             members: Dictionary(hello.members.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest }),
             lights: Dictionary(hello.lights.map { ($0.memberId, $0) }, uniquingKeysWith: { _, latest in latest }),
             follows: hello.follows,
-            online: Set(hello.online)
+            online: Set(hello.online),
+            items: Dictionary(grouping: hello.items, by: \.memberId)
         )
     }
 
@@ -34,6 +38,16 @@ public struct TeamState: Equatable, Sendable {
         if let light = lights[memberID] { return light }
         return members[memberID].map(Light.initial(for:))
     }
+
+    /// What they're waiting on, most blocking first.
+    public func items(of memberID: MemberID) -> [Item] {
+        Item.sorted(items[memberID] ?? [])
+    }
+
+    public var yourItems: [Item] { items(of: you) }
+
+    /// The item colour your light can't go below, if you have any items.
+    public var yourHighestItemColour: Colour? { Item.highestColour(yourItems) }
 
     public func isFollowing(_ memberID: MemberID) -> Bool {
         follows.contains(memberID)
@@ -67,6 +81,8 @@ public struct TeamState: Equatable, Sendable {
             return TeamState(hello: hello)
         case let .light(light):
             return copy(lights: lights.merging([light.memberId: light]) { _, latest in latest })
+        case let .items(memberID, memberItems):
+            return copy(items: items.merging([memberID: memberItems]) { _, latest in latest })
         case let .presence(memberID, isOnline):
             return copy(online: isOnline ? online.union([memberID]) : online.subtracting([memberID]))
         case let .member(member):
@@ -76,7 +92,8 @@ public struct TeamState: Equatable, Sendable {
                 members: members.filter { $0.key != memberID },
                 lights: lights.filter { $0.key != memberID },
                 follows: follows.filter { $0 != memberID },
-                online: online.subtracting([memberID])
+                online: online.subtracting([memberID]),
+                items: items.filter { $0.key != memberID }
             )
         case let .follows(memberIDs):
             return copy(follows: memberIDs)
@@ -89,14 +106,16 @@ public struct TeamState: Equatable, Sendable {
         members: [MemberID: Member]? = nil,
         lights: [MemberID: Light]? = nil,
         follows: [MemberID]? = nil,
-        online: Set<MemberID>? = nil
+        online: Set<MemberID>? = nil,
+        items: [MemberID: [Item]]? = nil
     ) -> TeamState {
         TeamState(
             you: you,
             members: members ?? self.members,
             lights: lights ?? self.lights,
             follows: follows ?? self.follows,
-            online: online ?? self.online
+            online: online ?? self.online,
+            items: items ?? self.items
         )
     }
 }

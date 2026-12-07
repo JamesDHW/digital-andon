@@ -15,7 +15,7 @@ export type { PullCommand } from "./changeLight.js";
 export const pullLight = (dependencies: TeamDependencies, command: PullCommand): readonly Delivery[] | AndonError => {
   const light = currentLight(dependencies, command.memberId);
   if (light instanceof Error) return light;
-  if (!endsJoin(light.colour, command.colour)) return changeLight(dependencies, command);
+  if (!endsJoin(light.ownColour, command.colour)) return changeLight(dependencies, command);
 
   const ended = endJoinsOf(dependencies, command.memberId);
   if (ended instanceof Error) return ended;

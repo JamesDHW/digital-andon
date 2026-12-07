@@ -9,6 +9,7 @@ enum HotkeyController {
         KeyboardShortcuts.onKeyDown(for: .cycleDown) { [weak actions] in actions?.cycle(.down) }
         KeyboardShortcuts.onKeyUp(for: .toggleOff) { [weak actions] in actions?.toggleOff() }
         KeyboardShortcuts.onKeyUp(for: .editStatus) { [weak actions] in actions?.editContext() }
+        KeyboardShortcuts.onKeyUp(for: .editItems) { [weak actions] in actions?.editItems() }
         KeyboardShortcuts.onKeyUp(for: .joinSomeone) { [weak actions] in actions?.joinSomeone() }
     }
 }

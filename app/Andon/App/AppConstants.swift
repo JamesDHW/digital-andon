@@ -25,6 +25,11 @@ enum AppConstants {
     static let statusItemPadding: CGFloat = 8
     /// Changes to your light show on your screen at once and reach the team after this long without another change.
     static let lightSendDelaySeconds: TimeInterval = 3
+    /// How long an item that holds your light up stays highlighted after a shortcut couldn't lower it.
+    static let itemFlashSeconds: TimeInterval = 1.2
+    /// Other people's items shown under their name before "+N more".
+    static let itemsShownPerPerson = 3
+    static let itemsMaxHeight: CGFloat = 240
     /// How late macOS may fire the one-off timer that starts a red breathing at ten minutes.
     static let breathingTimerToleranceSeconds: TimeInterval = 1
     /// Lets macOS fire the ping together with other work instead of waking just for it.

@@ -10,3 +10,8 @@ export const CHART_FACE_SIZE = 26;
 export const SWITCHING_LANE_HEIGHT = 56;
 export const SWITCHING_AXIS_HEIGHT = 28;
 export const SWITCHING_FACE_SIZE = 32;
+
+export const ITEM_ROW_HEIGHT = 24;
+export const ITEM_LANE_PADDING = 8;
+export const ITEM_AXIS_HEIGHT = 28;
+export const ITEM_FACE_SIZE = 30;

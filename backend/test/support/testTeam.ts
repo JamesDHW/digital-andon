@@ -1,10 +1,13 @@
 import { assert } from "vitest";
 
 import type { AuthDependencies } from "../../src/application/auth/authDependencies.js";
+import { createSqlApiTokenStore } from "../../src/adapters/sql/sqlApiTokenStore.js";
+import { createSqlApiUsageStore } from "../../src/adapters/sql/sqlApiUsageStore.js";
 import { createSqlCredentialStore } from "../../src/adapters/sql/sqlCredentialStore.js";
 import { createSqlEventStore } from "../../src/adapters/sql/sqlEventStore.js";
 import { createSqlFollowStore } from "../../src/adapters/sql/sqlFollowStore.js";
 import { createSqlHelpStore } from "../../src/adapters/sql/sqlHelpStore.js";
+import { createSqlItemStore } from "../../src/adapters/sql/sqlItemStore.js";
 import { createSqlLightStore } from "../../src/adapters/sql/sqlLightStore.js";
 import { createSqlMemberStore } from "../../src/adapters/sql/sqlMemberStore.js";
 import { createSqlPresenceCheckStore } from "../../src/adapters/sql/sqlPresenceCheckStore.js";
@@ -39,9 +42,12 @@ export const createTestTeam = (options: { readonly allowedDomains?: readonly str
     lights: createSqlLightStore(sql),
     follows: createSqlFollowStore(sql),
     helps: createSqlHelpStore(sql),
+    items: createSqlItemStore(sql),
     events: createSqlEventStore(sql),
     presenceChecks: createSqlPresenceCheckStore(sql),
     credentials: createSqlCredentialStore(sql),
+    apiTokens: createSqlApiTokenStore(sql),
+    apiUsage: createSqlApiUsageStore(sql),
     settings: createSqlSettingsStore(sql, { teamName: "Test team", allowedDomains: options.allowedDomains ?? [] }),
     secrets: createFakeSecrets(),
     mailer,

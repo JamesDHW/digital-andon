@@ -3,6 +3,8 @@ import Foundation
 public enum ServerMessage: Equatable, Sendable {
     case hello(Hello)
     case light(Light)
+    /// Someone's whole list of open items, replacing what this app had for them.
+    case items(memberID: MemberID, items: [Item])
     case presence(memberID: MemberID, isOnline: Bool)
     case member(Member)
     case memberRemoved(MemberID)
@@ -18,7 +20,7 @@ public enum ServerMessage: Equatable, Sendable {
 
 extension ServerMessage: Decodable {
     private enum CodingKeys: String, CodingKey {
-        case type, light, memberId, isOnline, member, memberIds, code, message
+        case type, light, items, memberId, isOnline, member, memberIds, code, message
     }
 
     public init(from decoder: Decoder) throws {
@@ -29,6 +31,8 @@ extension ServerMessage: Decodable {
             self = .hello(try Hello(from: decoder))
         case "light":
             self = .light(try container.decode(Light.self, forKey: .light))
+        case "items":
+            self = .items(memberID: try container.decode(MemberID.self, forKey: .memberId), items: try container.decode([Item].self, forKey: .items))
         case "presence":
             self = .presence(memberID: try container.decode(MemberID.self, forKey: .memberId), isOnline: try container.decode(Bool.self, forKey: .isOnline))
         case "member":

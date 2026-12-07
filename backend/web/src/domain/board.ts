@@ -1,4 +1,5 @@
 import type { Colour } from "@backend/domain/colour.js";
+import { sortItems, type Item } from "@backend/domain/item.js";
 import type { Member } from "@backend/domain/member.js";
 import type { MemberId } from "@backend/domain/memberId.js";
 import type { WireLight } from "@backend/protocol/wireLight.js";
@@ -9,6 +10,8 @@ export type TeamSnapshot = {
   readonly you: MemberId;
   readonly members: readonly Member[];
   readonly lights: readonly WireLight[];
+  /** Every open item on the team. */
+  readonly items: readonly Item[];
   readonly follows: readonly MemberId[];
   readonly online: readonly MemberId[];
 };
@@ -25,6 +28,8 @@ export type BoardTile = {
   readonly isOnline: boolean;
   readonly isBreathing: boolean;
   readonly helpers: readonly Companion[];
+  /** What they're waiting on, most blocking first. */
+  readonly items: readonly Item[];
 };
 
 export type Board = {
@@ -40,7 +45,8 @@ export const buildBoard = (snapshot: TeamSnapshot, now: number): Board => {
     const light = lightOf(snapshot, member);
     const helpers = helpersOf(snapshot, member.id);
     const isBreathing = light.colour === "red" && helpers.length === 0 && now - light.since >= BREATHING_AFTER_MS;
-    return { member, light, isOnline: snapshot.online.includes(member.id), isBreathing, helpers };
+    const items = sortItems(snapshot.items.filter((waiting) => waiting.memberId === member.id));
+    return { member, light, isOnline: snapshot.online.includes(member.id), isBreathing, helpers, items };
   });
   const longestFirst = (first: BoardTile, second: BoardTile): number => first.light.since - second.light.since;
   const newestFirst = (first: BoardTile, second: BoardTile): number => second.light.since - first.light.since;
@@ -64,7 +70,7 @@ export const helpersOf = (snapshot: TeamSnapshot, memberId: MemberId): readonly 
 export const memberById = (members: readonly Member[], memberId: MemberId): Member | null => members.find((member) => member.id === memberId) ?? null;
 
 const lightOf = (snapshot: TeamSnapshot, member: Member): WireLight =>
-  snapshot.lights.find((light) => light.memberId === member.id) ?? { memberId: member.id, colour: "green", status: null, since: member.joinedAt, helping: null };
+  snapshot.lights.find((light) => light.memberId === member.id) ?? { memberId: member.id, colour: "green", ownColour: "green", status: null, since: member.joinedAt, helping: null };
 
 /** Someone already being helped can wait behind someone nobody has reached yet. */
 const unhelpedThenLongestFirst = (first: BoardTile, second: BoardTile): number => {

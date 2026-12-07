@@ -2,8 +2,9 @@ import type { Colour } from "./colour.js";
 import type { MemberId } from "./memberId.js";
 
 /** "app" is a person; "offline" is the server switching off someone whose Mac has been gone a while; "join" is a
- * light changed by joining or leaving someone. "api" only appears on older events, from when CI could pull lights. */
-export type PullSource = "app" | "offline" | "join" | "api";
+ * light changed by joining or leaving someone; "item" is a light raised or lowered by the things someone is waiting on.
+ * "api" only appears on older events, from when CI could pull lights. */
+export type PullSource = "app" | "offline" | "join" | "item" | "api";
 
 export type AndonEvent =
   | { readonly kind: "pull"; readonly memberId: MemberId; readonly colour: Colour; readonly status: string | null; readonly source: PullSource; readonly at: number }

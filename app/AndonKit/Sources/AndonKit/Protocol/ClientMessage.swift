@@ -9,6 +9,12 @@ public enum ClientMessage: Equatable, Sendable {
     case join(MemberID)
     /// Leave whoever you joined; your light goes back to what it was before.
     case leave
+    /// Something you're waiting on. Your light rises to it if it's higher.
+    case addItem(Colour, text: String)
+    case updateItem(id: Int, colour: Colour, text: String)
+    case dismissItem(id: Int)
+    /// "Dismiss all and go green": sent just before your green.
+    case dismissItems
 
     public func encoded() -> Result<String, AndonError> {
         tryCatch(.unexpected) { String(decoding: try JSONEncoder().encode(self), as: UTF8.self) }
@@ -17,7 +23,7 @@ public enum ClientMessage: Equatable, Sendable {
 
 extension ClientMessage: Encodable {
     private enum CodingKeys: String, CodingKey {
-        case type, colour, status, memberId
+        case type, colour, status, memberId, id, text
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -38,6 +44,20 @@ extension ClientMessage: Encodable {
             try container.encode(memberID, forKey: .memberId)
         case .leave:
             try container.encode("leave", forKey: .type)
+        case let .addItem(colour, text):
+            try container.encode("addItem", forKey: .type)
+            try container.encode(colour, forKey: .colour)
+            try container.encode(text, forKey: .text)
+        case let .updateItem(id, colour, text):
+            try container.encode("updateItem", forKey: .type)
+            try container.encode(id, forKey: .id)
+            try container.encode(colour, forKey: .colour)
+            try container.encode(text, forKey: .text)
+        case let .dismissItem(id):
+            try container.encode("dismissItem", forKey: .type)
+            try container.encode(id, forKey: .id)
+        case .dismissItems:
+            try container.encode("dismissItems", forKey: .type)
         }
     }
 }

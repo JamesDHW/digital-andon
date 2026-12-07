@@ -32,7 +32,7 @@ export const joinMember = (dependencies: TeamDependencies, helperId: MemberId, r
   const help: Help = {
     helperId,
     targetId,
-    returnColour: existing?.returnColour ?? helperLight.colour,
+    returnColour: existing?.returnColour ?? helperLight.ownColour,
     returnStatus: existing === null ? helperLight.status : existing.returnStatus,
     joinedAt: at,
   };

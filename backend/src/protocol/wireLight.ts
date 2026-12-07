@@ -9,6 +9,7 @@ export type WireLight = Light & {
 export const toWireLight = (light: Light, helping: MemberId | null): WireLight => ({
   memberId: light.memberId,
   colour: light.colour,
+  ownColour: light.ownColour,
   status: light.status,
   since: light.since,
   helping,

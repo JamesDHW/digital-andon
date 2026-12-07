@@ -19,4 +19,16 @@ export const SCHEMA_STATEMENTS = [
   "CREATE INDEX IF NOT EXISTS events_by_member_kind ON events (member_id, kind, at)",
   "CREATE INDEX IF NOT EXISTS events_joins ON events (at) WHERE kind IN ('join', 'leave')",
   "CREATE TABLE IF NOT EXISTS helps (helper_id TEXT PRIMARY KEY, target_id TEXT NOT NULL, return_colour TEXT NOT NULL, return_status TEXT, joined_at INTEGER NOT NULL)",
+  // The light someone set themselves, when an item holds what everyone sees higher. Its own table because SQLite can't
+  // add a column only if it's missing, and this runs on every start. No row means the same as lights.colour.
+  "CREATE TABLE IF NOT EXISTS own_lights (member_id TEXT PRIMARY KEY, colour TEXT NOT NULL)",
+  // Dismissed items are kept, so the web app can chart how many people were waiting on over time. A dismissed item that
+  // still has its key stops its automation adding it again, until the automation clears the key itself.
+  "CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY AUTOINCREMENT, member_id TEXT NOT NULL, colour TEXT NOT NULL, text TEXT NOT NULL, item_key TEXT, source TEXT NOT NULL, created_at INTEGER NOT NULL, dismissed_at INTEGER)",
+  "CREATE INDEX IF NOT EXISTS items_open ON items (member_id) WHERE dismissed_at IS NULL",
+  "CREATE INDEX IF NOT EXISTS items_by_time ON items (created_at)",
+  "CREATE UNIQUE INDEX IF NOT EXISTS items_by_key ON items (member_id, item_key) WHERE item_key IS NOT NULL",
+  "CREATE TABLE IF NOT EXISTS api_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, token_hash TEXT NOT NULL UNIQUE, member_id TEXT NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL, last_used_at INTEGER)",
+  // One fixed hour-long window per person: how many changes their tokens have made in it.
+  "CREATE TABLE IF NOT EXISTS api_usage (member_id TEXT PRIMARY KEY, window_start INTEGER NOT NULL, writes INTEGER NOT NULL)",
 ] as const;

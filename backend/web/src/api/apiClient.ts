@@ -6,7 +6,7 @@ import { NO_CONTENT_STATUS, UNAUTHORISED_STATUS } from "./api.constants.js";
 import { errorBodySchema } from "./schemas.js";
 
 export type ApiRequest = {
-  readonly method: "GET" | "PATCH" | "DELETE";
+  readonly method: "GET" | "POST" | "PATCH" | "DELETE";
   readonly path: string;
   readonly token: string;
   readonly body: unknown;

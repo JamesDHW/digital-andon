@@ -1,3 +1,4 @@
+import type { Item } from "@backend/domain/item.js";
 import type { Member } from "@backend/domain/member.js";
 import type { MemberId } from "@backend/domain/memberId.js";
 import type { WireLight } from "@backend/protocol/wireLight.js";
@@ -10,10 +11,12 @@ export type LiveMessage =
       readonly you: MemberId;
       readonly members: readonly Member[];
       readonly lights: readonly WireLight[];
+      readonly items: readonly Item[];
       readonly follows: readonly MemberId[];
       readonly online: readonly MemberId[];
     }
   | { readonly type: "light"; readonly light: WireLight }
+  | { readonly type: "items"; readonly memberId: MemberId; readonly items: readonly Item[] }
   | { readonly type: "presence"; readonly memberId: MemberId; readonly isOnline: boolean }
   | { readonly type: "member"; readonly member: Member }
   | { readonly type: "memberRemoved"; readonly memberId: MemberId }
@@ -23,9 +26,19 @@ export type LiveMessage =
 export const applyLiveMessage = (snapshot: TeamSnapshot, message: LiveMessage): TeamSnapshot => {
   switch (message.type) {
     case "hello":
-      return { teamName: snapshot.teamName, you: message.you, members: message.members, lights: message.lights, follows: message.follows, online: message.online };
+      return {
+        teamName: snapshot.teamName,
+        you: message.you,
+        members: message.members,
+        lights: message.lights,
+        items: message.items,
+        follows: message.follows,
+        online: message.online,
+      };
     case "light":
       return { ...snapshot, lights: [...snapshot.lights.filter((light) => light.memberId !== message.light.memberId), message.light] };
+    case "items":
+      return { ...snapshot, items: [...snapshot.items.filter((existing) => existing.memberId !== message.memberId), ...message.items] };
     case "presence":
       return { ...snapshot, online: withPresence(snapshot.online, message.memberId, message.isOnline) };
     case "member":
@@ -35,6 +48,7 @@ export const applyLiveMessage = (snapshot: TeamSnapshot, message: LiveMessage): 
         ...snapshot,
         members: snapshot.members.filter((member) => member.id !== message.memberId),
         lights: snapshot.lights.filter((light) => light.memberId !== message.memberId),
+        items: snapshot.items.filter((existing) => existing.memberId !== message.memberId),
         follows: snapshot.follows.filter((id) => id !== message.memberId),
       };
     case "follows":

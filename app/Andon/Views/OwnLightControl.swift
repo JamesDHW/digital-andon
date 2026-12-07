@@ -1,13 +1,16 @@
 import AndonKit
 import SwiftUI
 
-/// Your own status: Clear, Disrupted and Blocked, an Off switch, who you're with, then your context. Changes show at once.
+/// Your own status: Clear, Disrupted and Blocked, an Off switch, who you're with, your context, then what you're
+/// waiting on. The buttons show the light you chose; your items can hold what everyone sees higher. Changes show at once.
 struct OwnLightControl: View {
     let state: TeamState?
+    let flashingItemID: Int?
     let actions: AndonActions
 
     private var yourLight: Light? { state.flatMap { $0.light(for: $0.you) } }
-    private var colour: Colour { yourLight?.colour ?? .green }
+    private var colour: Colour { yourLight?.chosenColour ?? .green }
+    private var items: [Item] { state?.yourItems ?? [] }
     private var context: String? { yourLight?.status }
 
     var body: some View {
@@ -29,6 +32,7 @@ struct OwnLightControl: View {
             }
             joinRow
             contextRow
+            itemsRow
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -64,6 +68,27 @@ struct OwnLightControl: View {
             Button(context == nil ? "Set context…" : "Change…", action: actions.editContextFromDropdown)
                 .buttonStyle(.bordered)
                 .controlSize(.small)
+        }
+    }
+
+    private var itemsRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                if let yourLight, yourLight.isHeldByItem {
+                    Text("Everyone sees \(LightStyle.name(yourLight.colour)) while you're waiting on:")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+                if items.isEmpty {
+                    Text("Not waiting on anything").font(.callout).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button(items.isEmpty ? "Add item…" : "Items…", action: actions.editItemsFromDropdown)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .help("Something you're waiting on (⌃⌥I)")
+            }
+            ItemLines(items: items, limit: items.count, flashingItemID: flashingItemID, onDismiss: actions.dismissItem)
         }
     }
 

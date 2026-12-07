@@ -1,4 +1,5 @@
 import type { AndonErrorCode } from "../errors/andonError.js";
+import type { Item } from "../domain/item.js";
 import type { Member } from "../domain/member.js";
 import type { MemberId } from "../domain/memberId.js";
 import type { WireLight } from "./wireLight.js";
@@ -9,11 +10,15 @@ export type ServerMessage =
       readonly you: MemberId;
       readonly members: readonly Member[];
       readonly lights: readonly WireLight[];
+      /** Every open item on the team, most blocking first within each person. */
+      readonly items: readonly Item[];
       readonly follows: readonly MemberId[];
       readonly online: readonly MemberId[];
       readonly serverTime: number;
     }
   | { readonly type: "light"; readonly light: WireLight }
+  /** Someone's whole list of open items, most blocking first: it replaces what the client had for them. */
+  | { readonly type: "items"; readonly memberId: MemberId; readonly items: readonly Item[] }
   | { readonly type: "presence"; readonly memberId: MemberId; readonly isOnline: boolean }
   | { readonly type: "member"; readonly member: Member }
   | { readonly type: "memberRemoved"; readonly memberId: MemberId }

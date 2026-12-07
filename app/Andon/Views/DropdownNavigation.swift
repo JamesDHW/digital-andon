@@ -6,6 +6,8 @@ enum DropdownPage: Equatable {
     case team
     /// `returnsToTeam` when opened from the team page, so cancelling goes back there rather than closing.
     case context(returnsToTeam: Bool)
+    /// What you're waiting on. `isGoingGreen` when you tried to go Clear with items still open.
+    case items(returnsToTeam: Bool, isGoingGreen: Bool)
     case join
     case following
     case settings

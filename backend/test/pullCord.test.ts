@@ -11,7 +11,7 @@ const green = createInitialLight(priya, 0);
 describe("pullCord", () => {
   it("starts a new andon when the colour changes", () => {
     const red = pullCord(green, { colour: "red", status: "Deploy blocked", at: 100 });
-    expect(red).toEqual({ memberId: priya, colour: "red", status: "Deploy blocked", since: 100 });
+    expect(red).toEqual({ memberId: priya, colour: "red", ownColour: "red", status: "Deploy blocked", since: 100 });
   });
 
   it("keeps the status and start time when the same colour is pulled without a status", () => {
@@ -34,16 +34,16 @@ describe("pullCord", () => {
     const amber = pullCord(green, { colour: "amber", status: "Pairing on the migration", at: 100 });
     const red = pullCord(amber, { colour: "red", status: undefined, at: 200 });
     const off = pullCord(red, { colour: "off", status: undefined, at: 300 });
-    expect(off).toEqual({ memberId: priya, colour: "off", status: "Pairing on the migration", since: 300 });
+    expect(off).toEqual({ memberId: priya, colour: "off", ownColour: "off", status: "Pairing on the migration", since: 300 });
     expect(pullCord(off, { colour: "off", status: undefined, at: 350 })).toEqual(off);
   });
 
   it("clears the status whenever you go back to green, even if one is sent", () => {
     const off = pullCord(green, { colour: "off", status: "On holiday", at: 100 });
-    expect(pullCord(off, { colour: "green", status: undefined, at: 200 })).toEqual({ memberId: priya, colour: "green", status: null, since: 200 });
+    expect(pullCord(off, { colour: "green", status: undefined, at: 200 })).toEqual({ memberId: priya, colour: "green", ownColour: "green", status: null, since: 200 });
 
     const red = pullCord(green, { colour: "red", status: "Help", at: 300 });
-    expect(pullCord(red, { colour: "green", status: "ignored", at: 400 })).toEqual({ memberId: priya, colour: "green", status: null, since: 400 });
+    expect(pullCord(red, { colour: "green", status: "ignored", at: 400 })).toEqual({ memberId: priya, colour: "green", ownColour: "green", status: null, since: 400 });
   });
 
   it("lets you set a status while green, and green again keeps it", () => {

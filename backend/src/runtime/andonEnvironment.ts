@@ -4,10 +4,17 @@ import type { GoogleClientConfiguration } from "../adapters/googleOpenIdConnect.
 import type { TeamSettings } from "../application/ports/settingsStore.js";
 import { DEFAULT_EMAIL_FROM, DEFAULT_TEAM_NAME } from "./runtime.constants.js";
 
+/** The Workers rate-limit binding declared in wrangler.toml's [[ratelimits]]. */
+export type RateLimiter = {
+  readonly limit: (options: { readonly key: string }) => Promise<{ readonly success: boolean }>;
+};
+
 /** Bindings and variables declared in wrangler.toml and secrets. */
 export type AndonEnvironment = {
   readonly TEAM: DurableObjectNamespace;
   readonly ASSETS: Fetcher;
+  /** Absent where the binding isn't declared; requests then go through unlimited at the edge. */
+  readonly API_TOKEN_LIMITER?: RateLimiter;
   readonly RESEND_API_KEY?: string;
   readonly EMAIL_FROM?: string;
   readonly BOOTSTRAP_ADMIN_EMAIL?: string;

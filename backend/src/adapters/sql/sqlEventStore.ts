@@ -13,7 +13,7 @@ const eventRowBase = { id: z.number(), member_id: memberIdSchema, at: z.number()
 /** Statuses are stored in the column "topic", and older status events have the kind "topic": both are read as status.
  * A join or leave keeps the person joined in the column "note". */
 const eventRowSchema = z.union([
-  z.object({ ...eventRowBase, kind: z.literal("pull"), colour: colourSchema, topic: z.string().nullable(), source: z.enum(["app", "offline", "join", "api"]) })
+  z.object({ ...eventRowBase, kind: z.literal("pull"), colour: colourSchema, topic: z.string().nullable(), source: z.enum(["app", "offline", "join", "item", "api"]) })
     .transform((row): RecordedEvent => ({ id: row.id, kind: "pull", memberId: row.member_id, colour: row.colour, status: row.topic, source: row.source, at: row.at })),
   z.object({ ...eventRowBase, kind: z.enum(["status", "topic"]), topic: z.string().nullable() })
     .transform((row): RecordedEvent => ({ id: row.id, kind: "status", memberId: row.member_id, status: row.topic, at: row.at })),

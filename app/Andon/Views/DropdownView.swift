@@ -34,6 +34,17 @@ struct DropdownView: View {
                     actions.closeDropdown()
                 }
             )
+        case let .items(returnsToTeam, isGoingGreen):
+            ItemsPromptView(
+                items: teamStore.state?.yourItems ?? [],
+                isGoingGreen: isGoingGreen,
+                flashingItemID: teamStore.flashingItemID,
+                actions: actions,
+                onCancel: {
+                    if returnsToTeam { return navigation.page = .team }
+                    actions.closeDropdown()
+                }
+            )
         case .join:
             if let state = teamStore.state {
                 JoinPickerView(state: state, now: Date(), onChoose: actions.chooseFromJoinPicker, onCancel: actions.closeDropdown)
@@ -61,7 +72,7 @@ struct DropdownView: View {
                 }
             }
             Divider()
-            OwnLightControl(state: teamStore.state, actions: actions)
+            OwnLightControl(state: teamStore.state, flashingItemID: teamStore.flashingItemID, actions: actions)
             Divider()
             footer
         }

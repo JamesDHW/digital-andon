@@ -40,7 +40,7 @@ export type History = {
 
 /** Anyone on the team can see anyone's history: the board is shared, like the lights themselves. */
 export const readHistory = (dependencies: TeamDependencies, query: HistoryQuery): History | AndonError => {
-  const invalid = validate(query);
+  const invalid = validateHistoryQuery(query);
   if (invalid !== undefined) return invalid;
 
   const events = dependencies.events.list({ afterId: 0, limit: HISTORY_EVENT_LIMIT, from: query.from, to: query.to, memberIds: query.memberIds });
@@ -81,7 +81,7 @@ const readMemberHistory = (
 
 const toJoinChange = (join: JoinEvent): JoinChange => ({ at: join.at, kind: join.kind, helperId: join.memberId, targetId: join.targetId });
 
-const validate = (query: HistoryQuery): InvalidRequestError | undefined => {
+export const validateHistoryQuery = (query: HistoryQuery): InvalidRequestError | undefined => {
   if (query.to <= query.from) return new InvalidRequestError("The end of the window must be after its start.");
   if (query.to - query.from > HISTORY_MAX_SPAN_MS) return new InvalidRequestError("Choose a window of a year or less.");
   if (query.memberIds.length > HISTORY_MAX_MEMBERS) return new InvalidRequestError(`Choose at most ${HISTORY_MAX_MEMBERS} people.`);

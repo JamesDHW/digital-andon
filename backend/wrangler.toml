@@ -15,6 +15,13 @@ not_found_handling = "none"
 name = "TEAM"
 class_name = "TeamObject"
 
+# Personal API tokens: 30 requests a minute each, checked in the Worker before the team's Durable Object.
+# namespace_id is any integer unique within the Cloudflare account. The period can only be 10 or 60 seconds.
+[[ratelimits]]
+name = "API_TOKEN_LIMITER"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["TeamObject"]

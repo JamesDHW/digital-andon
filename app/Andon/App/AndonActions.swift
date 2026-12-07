@@ -5,7 +5,7 @@ import Combine
 /// Every command a person can give, wherever it comes from: a shortcut, the popover, a notification or the screen lock.
 @MainActor
 final class AndonActions {
-    private let teamStore: TeamStore
+    let teamStore: TeamStore
     let sender: LightSender
     var openOnboarding: () -> Void = {}
     /// Opens one of the app's own windows in front of everything, closing the popover without giving focus away.
@@ -33,16 +33,32 @@ final class AndonActions {
 
     /// From the popover's buttons. Going Blocked asks for context straight away; it can be left empty.
     func pull(_ colour: Colour) {
-        let before = teamStore.yourLight?.colour
-        sender.pull(colour)
-        askForContextIfNewlyBlocked(before)
+        changeOwnLight(to: colour)
     }
 
-    /// ⌃⌥↑ / ⌃⌥↓: step your light up or down.
+    /// ⌃⌥↑ / ⌃⌥↓: step the light you chose up or down. Your items can hold what everyone sees higher.
     func cycle(_ direction: CycleDirection) {
-        let before = teamStore.yourLight?.colour
-        sender.step(direction)
-        askForContextIfNewlyBlocked(before)
+        guard let light = teamStore.yourLight else { return }
+        changeOwnLight(to: LightCycle.next(after: light.chosenColour, direction))
+    }
+
+    /// Going Clear while you're still waiting on something never drops it silently: the items page opens with
+    /// "Dismiss all and go green" ready for ↩. If an item stops a change from showing, that item flashes.
+    private func changeOwnLight(to colour: Colour) {
+        let hasItems = !(teamStore.state?.yourItems.isEmpty ?? true)
+        if colour == .green && hasItems {
+            return showDropdown(.items(returnsToTeam: isDropdownShown(), isGoingGreen: true))
+        }
+        let before = teamStore.yourLight
+        sender.pull(colour)
+        askForContextIfNewlyBlocked(before?.colour)
+        flashIfHeldByItem(before)
+    }
+
+    private func flashIfHeldByItem(_ before: Light?) {
+        guard let before, let after = teamStore.yourLight, after.chosenColour != before.chosenColour, after.colour == before.colour else { return }
+        guard after.isHeldByItem, let holdingItem = teamStore.state?.yourItems.first else { return }
+        teamStore.flash(holdingItem.id)
     }
 
     /// ⌃⌥O: off hides you from everyone's menu bar; pressing it again switches you back on as Clear.

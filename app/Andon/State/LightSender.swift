@@ -15,17 +15,16 @@ final class LightSender {
         self.teamStore = teamStore
     }
 
+    /// Changes the light you chose; everyone sees the higher of it and your items.
     func pull(_ colour: Colour) {
-        change { light in light.pulled(colour, atMilliseconds: Self.nowInMilliseconds) }
-    }
-
-    func step(_ direction: CycleDirection) {
-        change { light in light.pulled(LightCycle.next(after: light.colour, direction), atMilliseconds: Self.nowInMilliseconds) }
+        let raisedTo = itemColour
+        change { light in light.pulled(colour, raisedTo: raisedTo, atMilliseconds: Self.nowInMilliseconds) }
     }
 
     /// Off hides you from everyone's menu bar; switching back on makes you Clear.
     func toggleOff() {
-        change { light in light.pulled(light.colour == .off ? .green : .off, atMilliseconds: Self.nowInMilliseconds) }
+        let raisedTo = itemColour
+        change { light in light.pulled(light.chosenColour == .off ? .green : .off, raisedTo: raisedTo, atMilliseconds: Self.nowInMilliseconds) }
     }
 
     func setStatus(_ status: String) {
@@ -34,7 +33,8 @@ final class LightSender {
 
     /// Puts your light back as it was (after unlocking the screen) and sends it straight away.
     func restore(_ light: Light) {
-        change { current in current.pulled(light.colour, atMilliseconds: Self.nowInMilliseconds).withStatus(light.status ?? "") }
+        let raisedTo = itemColour
+        change { current in current.pulled(light.chosenColour, raisedTo: raisedTo, atMilliseconds: Self.nowInMilliseconds).withStatus(light.status ?? "") }
         sendNow()
     }
 
@@ -44,13 +44,13 @@ final class LightSender {
         sendTask = nil
         guard let before = lightBeforeChange, let light = teamStore.yourLight else { return }
         lightBeforeChange = nil
-        let isUnchanged = light.colour == before.colour && light.status == before.status
+        let isUnchanged = light.chosenColour == before.chosenColour && light.status == before.status
         if isUnchanged {
             teamStore.settleYourLight(showing: before)
             return
         }
         teamStore.settleYourLight(showing: nil)
-        teamStore.send(.pull(light.colour, status: light.status))
+        teamStore.send(.pull(light.chosenColour, status: light.status))
     }
 
     private func change(_ transform: (Light) -> Light) {
@@ -70,6 +70,8 @@ final class LightSender {
             self?.sendNow()
         }
     }
+
+    private var itemColour: Colour? { teamStore.state?.yourHighestItemColour }
 
     private static var nowInMilliseconds: Double { Date().timeIntervalSince1970 * 1000 }
 }

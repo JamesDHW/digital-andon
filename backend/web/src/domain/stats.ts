@@ -48,7 +48,8 @@ const waitForHelp = (block: TimeRange, timeline: PersonTimeline): number => {
 const isAloneFromTheStart = (firstAlone: TimeRange | undefined, block: TimeRange): firstAlone is TimeRange =>
   firstAlone !== undefined && firstAlone.from <= block.from;
 
-const median = (sorted: readonly number[]): number | null => {
+/** The middle of values already sorted, smallest first. */
+export const median = (sorted: readonly number[]): number | null => {
   if (sorted.length === 0) return null;
   const middle = Math.floor(sorted.length / 2);
   const isEven = sorted.length % 2 === 0;

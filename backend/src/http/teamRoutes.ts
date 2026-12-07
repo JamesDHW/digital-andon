@@ -3,6 +3,7 @@ import { listEvents } from "../application/admin/listEvents.js";
 import { removeMember } from "../application/admin/removeMember.js";
 import { greetMember } from "../application/greetMember.js";
 import { readHistory } from "../application/history/readHistory.js";
+import { readItemHistory } from "../application/history/readItemHistory.js";
 import { changeTeamSettings, readTeamSettings } from "../application/admin/teamSettings.js";
 import type { RecordedEvent } from "../domain/andonEvent.js";
 import { isMemberId } from "../domain/memberId.js";
@@ -106,6 +107,19 @@ export const handleHistory = async (context: HttpContext): Promise<HttpOutcome> 
   if (query instanceof Error) return respondOnly(errorResponse(query));
 
   const history = readHistory(context.dependencies, query);
+  if (history instanceof Error) return respondOnly(errorResponse(history));
+  return respondOnly(jsonResponse(history));
+};
+
+/** GET /team/items: every item open during a window, for the web app's items chart. */
+export const handleItemHistory = async (context: HttpContext): Promise<HttpOutcome> => {
+  const member = await authenticatedMember(context);
+  if (member instanceof Error) return respondOnly(errorResponse(member));
+
+  const query = parseQuery(context.url, historyQuerySchema);
+  if (query instanceof Error) return respondOnly(errorResponse(query));
+
+  const history = readItemHistory(context.dependencies, query);
   if (history instanceof Error) return respondOnly(errorResponse(history));
   return respondOnly(jsonResponse(history));
 };

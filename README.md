@@ -23,11 +23,26 @@ Your light is the squircle. After it comes one avatar per person you follow, who
 | ⌃⌥↑ / ⌃⌥↓ | Step your light up (Clear → Disrupted → Blocked) or down (Blocked → Disrupted → Clear) |
 | ⌃⌥O | Off (hidden from everyone) and back on |
 | ⌃⌥S | Set your context: Shift+Enter adds a line (Enter sets, empty clears, Esc cancels) |
+| ⌃⌥I | Add something you're waiting on: ↩ adds it (Disrupted; click the colour for Blocked), and every open item is listed below to edit or dismiss |
 | ⌃⌥J | Join someone: with exactly one person Disrupted or Blocked, joins them; otherwise pick anyone working with ↑↓ and Enter, most urgent first |
 
 The dropdown has a button for each light too. Any change shows on your own screen at once and reaches the team once it has settled for 3 seconds, so Blocked ↓↓ is sent as one Blocked → Clear. Going Blocked opens the context box straight away (leave it empty if you like). Your context stays through Disrupted, Blocked and Off, and clears when you go back to Clear. Context history is kept. In the dropdown, context is cut to two lines: hover for all of it, click it (or "More") to expand it, and any links in it get their own buttons that open in your browser. On the web board, links in the hover card are clickable too. The context box, the join picker and Settings all open inside the popover under the menu bar icon.
 
 **Joining.** Anyone working has a **Join** button in the dropdown, prominent for Disrupted and Blocked, and Disrupted and Blocked notifications have one too. Joining someone Clear works the same way, so time spent with people who barely use Digital Andon is still logged. Joining makes you Disrupted, with the context "with <name>", and puts your face just behind theirs everywhere: the menu bar, the dropdown and the web app. For the person you joined, you're simply with them: your face is tucked behind their own squircle, you're left out of their people list, and their status shows "James is with you · 12 min". Only the helper can leave; the person being helped ends it by going Clear. Seeing red with an amber helper behind it means someone is on it; red alone means nobody is yet. A red someone has joined stops breathing, its reminder is cancelled, and it sorts behind reds nobody has reached. Several people can join the same person; joining a helper joins the person they're with, so there are never chains. You're with one person at a time: joining someone else leaves the first. When either of you changes to Clear or Off (including locking your screen or closing the lid), the join ends; someone joined while Clear stays joined until they change and the helper's light goes back to what it was before they joined. Leave does the same. Every join and leave is logged, so the time from a red to its first join (the response time) is in the export.
+
+**Items: what you're waiting on.** Your context says what you're doing; items say what you're waiting on (a review, access, an answer). Each is Disrupted (it slows you down) or Blocked (it stops you), and everyone sees the higher of the light you chose and your items: your squircle, your ring on everyone else's bar and the web board all show it, with your items listed under your context, most blocking first. The shortcuts and buttons still change the light you chose; if an item holds what everyone sees higher, that item flashes. Going Clear with items open never drops them silently: the items page opens with **Dismiss all and go green** ready for ↩, and esc keeps them. Items never switch you on: while you're Off your light stays off, but your items stay listed so someone can unblock you overnight. Nothing expires and there's no limit; the web app's **Waiting on** page charts how many things each person was waiting on over time, and for how long.
+
+**Automations.** Anyone can make a personal API token on the web app's **API tokens** page (shown once, starts `andon_`, revocable). It acts only as you, and can add, update and clear your items under a key, or set your context:
+
+```bash
+curl -X PUT  https://andon.example.com/api/v1/items/pr-123 -H "Authorization: Bearer $ANDON_TOKEN" \
+     -H "Content-Type: application/json" -d '{"colour": "amber", "text": "In review: https://github.com/…/pull/123"}'
+curl -X DELETE https://andon.example.com/api/v1/items/pr-123 -H "Authorization: Bearer $ANDON_TOKEN"
+curl https://andon.example.com/api/v1/items -H "Authorization: Bearer $ANDON_TOKEN"
+curl -X PUT  https://andon.example.com/api/v1/context -H "Authorization: Bearer $ANDON_TOKEN" -H "Content-Type: application/json" -d '{"context": "Pairing"}'
+```
+
+Repeating a request is harmless and tells nobody. If you dismiss an automation's item yourself, it stays dismissed until the automation clears its key, so a sync that runs again doesn't bring it back. Each token gets 30 requests a minute (the Worker's `[[ratelimits]]` binding in `wrangler.toml`), and each person's tokens can make 60 changes an hour; requests that change nothing don't count. Over either limit the answer is 429 with `Retry-After`.
 
 All shortcuts can be changed in Settings. By default only a red notifies, once, with one reminder after 10 minutes if they are still blocked. The banner goes away as soon as they leave red. "Colours only" turns every banner and sound off.
 

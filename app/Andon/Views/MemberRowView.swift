@@ -32,6 +32,7 @@ struct MemberRowView: View {
                 if let status = light.status {
                     ContextText(text: status)
                 }
+                ItemLines(items: state.items(of: member.id))
                 Text(MemberStatusText.describe(row, now: now)).font(.system(size: 12)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)

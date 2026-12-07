@@ -15,3 +15,7 @@ export const APP_SIGNED_IN_URL = "andon://signed-in";
 export const WEB_HOME_PATH = "/";
 export const DEFAULT_APP_DEVICE_NAME = "Mac";
 export const DEFAULT_WEB_DEVICE_NAME = "Web";
+export const API_ITEM_PATH_PATTERN = /^\/api\/v1\/items\/([^/]+)$/;
+export const API_TOKEN_PATH_PATTERN = /^\/me\/tokens\/(\d+)$/;
+/** Sent with every 429, so clients know when to try again. */
+export const RATE_LIMIT_RETRY_SECONDS = 60;

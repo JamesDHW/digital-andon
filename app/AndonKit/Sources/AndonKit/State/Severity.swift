@@ -8,7 +8,11 @@ public enum Severity: Int, Comparable, Sendable {
     case off
 
     public init(of light: Light) {
-        switch light.colour {
+        self.init(of: light.colour)
+    }
+
+    public init(of colour: Colour) {
+        switch colour {
         case .red: self = .red
         case .amber: self = .amber
         case .green: self = .green

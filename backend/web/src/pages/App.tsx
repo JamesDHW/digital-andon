@@ -8,11 +8,13 @@ import { memberById, type TeamSnapshot } from "../domain/board.js";
 import { AppShell } from "../ui/AppShell.js";
 import { HintProvider } from "../ui/Hint.js";
 import { ExportPage } from "./ExportPage.js";
+import { ItemsPage } from "./ItemsPage.js";
 import { SettingsPage } from "./SettingsPage.js";
 import { SignInPage } from "./SignInPage.js";
 import { SwitchingPage } from "./SwitchingPage.js";
 import { TeamPage } from "./TeamPage.js";
 import { TimelinePage } from "./TimelinePage.js";
+import { TokensPage } from "./TokensPage.js";
 
 export const App = (): ReactElement => {
   const session = useSession();
@@ -68,6 +70,10 @@ const Page = ({ token, route, snapshot, liveSince, now, isAdmin, onSignOut }: Pa
       return <TeamPage snapshot={snapshot} now={now} navigate={route.navigate} />;
     case "/timeline":
       return <TimelinePage token={token} route={route} snapshot={snapshot} liveSince={liveSince} onSignedOut={onSignOut} />;
+    case "/items":
+      return <ItemsPage token={token} route={route} snapshot={snapshot} liveSince={liveSince} onSignedOut={onSignOut} />;
+    case "/tokens":
+      return <TokensPage token={token} onSignedOut={onSignOut} />;
     case "/switching":
       return <SwitchingPage token={token} route={route} snapshot={snapshot} liveSince={liveSince} onSignedOut={onSignOut} />;
     case "/export":
