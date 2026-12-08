@@ -50,10 +50,9 @@ final class LightSender {
         lightBeforeChange = nil
         let isUnchanged = light.chosenColour == before.chosenColour && light.status == before.status
         if isUnchanged {
-            teamStore.settleYourLight(showing: before)
-            return
+            return teamStore.discardYourLightChange(fallback: before)
         }
-        teamStore.settleYourLight(showing: nil)
+        teamStore.settleYourLight()
         teamStore.send(.pull(light.chosenColour, status: light.status))
     }
 

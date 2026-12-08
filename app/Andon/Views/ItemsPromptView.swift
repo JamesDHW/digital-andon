@@ -26,12 +26,15 @@ struct ItemsPromptView: View {
                     .font(.system(size: 13, weight: .semibold))
             }
             newItemField
-            HStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
                 Text("Your context says what you're doing; work items say what you're waiting on.").foregroundStyle(.secondary)
                 Spacer()
-                KeyHint(key: "↑↓", action: "move")
-                KeyHint(key: "↩", action: field == .list ? "dismiss" : "add")
-                KeyHint(key: "esc", action: "close")
+                VStack(alignment: .leading, spacing: 4) {
+                    KeyHint(key: "↑↓", action: "move")
+                    KeyHint(key: "↩", action: field == .list ? "dismiss" : "add")
+                    KeyHint(key: "esc", action: "close")
+                }
+                .fixedSize()
             }
             .font(.system(size: 11))
             if !items.isEmpty {

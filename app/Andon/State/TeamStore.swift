@@ -18,6 +18,8 @@ final class TeamStore: ObservableObject {
     private var lastKnownState: TeamState?
     /// Your light as you've just set it, shown here (over anything the server says) until it has been sent.
     private var localLight: Light?
+    /// Your light as the server last sent it, which a change that turns out to be nothing gives way to.
+    private var serverLight: Light?
 
     init(realtime: RealtimeClient) {
         self.realtime = realtime
@@ -35,6 +37,7 @@ final class TeamStore: ObservableObject {
         state = nil
         lastKnownState = nil
         localLight = nil
+        serverLight = nil
     }
 
     var yourLight: Light? {
@@ -49,11 +52,17 @@ final class TeamStore: ObservableObject {
         replaceState(state.applying(.light(light)))
     }
 
-    /// The change has been sent (or undone): the server's word counts again. Pass a light to show it straight away.
-    func settleYourLight(showing light: Light?) {
+    /// The change has been sent: the server's word counts again.
+    func settleYourLight() {
         localLight = nil
-        guard let light, let state else { return }
-        replaceState(state.applying(.light(light)))
+    }
+
+    /// The change came to nothing, so it isn't sent: show your light as the server last sent it. Never a snapshot from
+    /// before the change, since the server may have moved it meanwhile (an item dismissed, a join ended).
+    func discardYourLightChange(fallback: Light) {
+        localLight = nil
+        guard let state else { return }
+        replaceState(state.applying(.light(serverLight ?? fallback)))
     }
 
     func send(_ message: ClientMessage) {
@@ -68,11 +77,15 @@ final class TeamStore: ObservableObject {
     private func apply(_ message: ServerMessage) {
         switch message {
         case let .hello(hello):
+            serverLight = hello.lights.first { $0.memberId == hello.you }
             replaceState(withLocalLight(TeamState(hello: hello)))
         case let .error(_, problem):
             lastProblem = problem
         case .light, .items, .presence, .member, .memberRemoved, .follows, .unknown:
             guard let state else { return }
+            if case let .light(light) = message, light.memberId == state.you {
+                serverLight = light
+            }
             replaceState(withLocalLight(state.applying(message)))
         }
     }

@@ -59,6 +59,16 @@ final class ItemsTests: XCTestCase {
         XCTAssertEqual(green.pulled(.green, raisedTo: .red, atMilliseconds: 30), green)
     }
 
+    func testChoosingClearAgainOnceTheItemIsGoneShowsClear() {
+        let heldUp = Light(memberId: priya, colour: .amber, status: "Pairing", since: 1, ownColour: .green)
+        let cleared = heldUp.pulled(.green, raisedTo: nil, atMilliseconds: 10)
+        XCTAssertEqual(cleared.colour, .green)
+        XCTAssertEqual(cleared.chosenColour, .green)
+        XCTAssertFalse(cleared.isHeldByItem)
+        XCTAssertEqual(cleared.since, 10)
+        XCTAssertEqual(cleared.status, "Pairing")
+    }
+
     func testEncodesItemMessagesInTheShapeTheServerValidates() throws {
         XCTAssertEqual(try sent(.addItem(.amber, text: "Review on #12")), SentItemCommand(type: "addItem", id: nil, colour: "amber", text: "Review on #12"))
         XCTAssertEqual(try sent(.updateItem(id: 7, colour: .red, text: "Now urgent")), SentItemCommand(type: "updateItem", id: 7, colour: "red", text: "Now urgent"))
