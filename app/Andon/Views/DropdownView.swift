@@ -11,6 +11,7 @@ struct DropdownView: View {
     let actions: AndonActions
     let updater: UpdaterController
 
+    @Environment(\.openURL) private var openURL
     @State private var isClearExpanded = false
     @State private var isOffExpanded = false
     @State private var isEveryoneElseExpanded = false
@@ -108,6 +109,12 @@ struct DropdownView: View {
                 Label("Following", systemImage: "person.2")
             }
             .help("Choose who appears in your menu bar")
+            if let server = accountController.session?.server {
+                Button { openURL(server) } label: {
+                    Label("Console", systemImage: "globe")
+                }
+                .help("Open the team board and charts in your browser")
+            }
             Spacer()
             Button("Quit", action: actions.quit)
         }

@@ -12,6 +12,8 @@ enum AppConstants {
     static let developmentServerVariable = "ANDON_API_URL"
     static let developmentTokenVariable = "ANDON_DEV_TOKEN"
     static let popoverWidth: CGFloat = 360
+    /// How far in from the right of the screen the popover opens when the menu bar is hidden and the icon hasn't been seen yet.
+    static let popoverFallbackInset: CGFloat = 200
     static let settingsMaxHeight: CGFloat = 460
     static let joinPickerMaxHeight: CGFloat = 380
     static let followingMaxHeight: CGFloat = 420

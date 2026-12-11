@@ -20,6 +20,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private var breathingTimer: Timer?
     private var lastClosedAt = Date.distantPast
     private let focus = PopoverFocus()
+    private let anchor = PopoverAnchor()
     private var subscriptions = Set<AnyCancellable>()
     private var appearanceObservation: NSKeyValueObservation?
 
@@ -51,7 +52,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         focus.popoverWillOpen()
         navigation.opened()
         NSApp.activate()
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        anchor.show(popover, from: button)
         popover.contentViewController?.view.window?.makeKey()
     }
 
@@ -82,6 +83,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         lastClosedAt = Date()
         navigation.page = .team
         focus.popoverDidClose()
+        anchor.popoverDidClose()
         onClose()
     }
 
@@ -192,10 +194,4 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         }
         return Dictionary(loaded, uniquingKeysWith: { first, _ in first })
     }
-}
-
-/// The latest values the menu bar is drawn from, kept so the clock can recompute the model on its own.
-private struct MenuBarInputs {
-    let state: TeamState?
-    let connection: ConnectionState
 }
