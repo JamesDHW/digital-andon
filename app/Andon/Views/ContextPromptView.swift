@@ -46,11 +46,15 @@ struct KeyHint: View {
         HStack(spacing: 5) {
             Text(key)
                 .font(.system(size: 10, design: .monospaced))
+                .lineLimit(1)
+                .fixedSize()
                 .padding(.horizontal, 5)
                 .padding(.vertical, 1)
+                .frame(minWidth: AppConstants.keyHintMinWidth)
                 .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.10)))
-            Text(action).foregroundStyle(.secondary)
+            Text(action).foregroundStyle(.secondary).lineLimit(1)
         }
+        .fixedSize()
     }
 }
 

@@ -25,6 +25,8 @@ enum AppConstants {
     static let statusItemPadding: CGFloat = 8
     /// Changes to your light show on your screen at once and reach the team after this long without another change.
     static let lightSendDelaySeconds: TimeInterval = 3
+    /// Key badges in hints share a width, so stacked hints line up.
+    static let keyHintMinWidth: CGFloat = 28
     /// The context box grows with its text up to this many lines, then scrolls.
     static let contextEditorMaxLines: CGFloat = 3
     /// Lights your work items don't allow, on Your Status.
