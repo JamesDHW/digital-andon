@@ -15,12 +15,12 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private let avatarCache = AvatarImageCache()
     private var inputs = MenuBarInputs(state: nil, connection: .signedOut)
     private var model = MenuBarModel.make(state: nil, connection: .signedOut)
-    private let imageView: StatusImageView
-    private let powerSource: PowerSource
+    private let imageView = StatusImageView(frame: .zero)
+    private let powerSource = PowerSource()
     private var breathingTimer: Timer?
     private var lastClosedAt = Date.distantPast
     private let focus = PopoverFocus()
-    private let anchor = PopoverAnchor()
+    private var standIn: MenuBarStandIn?
     private var subscriptions = Set<AnyCancellable>()
     private var appearanceObservation: NSKeyValueObservation?
 
@@ -30,8 +30,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         self.navigation = navigation
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         self.popover = NSPopover()
-        self.imageView = StatusImageView(frame: .zero)
-        self.powerSource = PowerSource()
         super.init()
         configurePopover(with: dropdown)
         configureButton()
@@ -48,11 +46,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     func showDropdown() {
-        guard let button = statusItem.button, !popover.isShown else { return }
+        guard !popover.isShown else { return }
         focus.popoverWillOpen()
         navigation.opened()
         NSApp.activate()
-        anchor.show(popover, from: button)
+        standIn?.show(popover)
         popover.contentViewController?.view.window?.makeKey()
     }
 
@@ -83,7 +81,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         lastClosedAt = Date()
         navigation.page = .team
         focus.popoverDidClose()
-        anchor.popoverDidClose()
+        standIn?.popoverDidClose()
         onClose()
     }
 
@@ -103,6 +101,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         button.imagePosition = .imageOnly
         button.addSubview(imageView)
+        standIn = MenuBarStandIn(button: button, onClick: { [weak self] in self?.toggleDropdown(nil) })
         appearanceObservation = button.observe(\.effectiveAppearance) { [weak self] _, _ in
             Task { @MainActor in self?.render() }
         }
@@ -184,7 +183,9 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         // Sized from the new length, not the button: the button only takes its new width a moment later, so its
         // bounds can still be the old, narrower width and would cut off the faces on the right.
         imageView.frame = NSRect(x: 0, y: 0, width: length, height: NSStatusBar.system.thickness)
-        imageView.show(image, dimmed: model.isBreathing ? drawFrame(1) : nil, scale: scale, isBoosted: isBoosted)
+        let dimmed = model.isBreathing ? drawFrame(1) : nil
+        imageView.show(image, dimmed: dimmed, scale: scale, isBoosted: isBoosted)
+        standIn?.show(image, dimmed: dimmed, scale: scale, isBoosted: isBoosted, width: length)
     }
 
     /// Whatever photos have arrived; asking also starts fetching any that haven't.
