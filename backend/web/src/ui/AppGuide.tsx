@@ -1,7 +1,9 @@
 import type { ReactElement } from "react";
 
-import { GuideLink, GuideList, GuideSection, GuideTopic, Keys, Strong } from "./Guide.js";
+import { GuideLink, GuideList, GuideSection, GuideTopic, Keys, LightLine, Strong } from "./Guide.js";
 import { DEFAULT_SHORTCUTS } from "./ui.constants.js";
+import { lightName } from "../domain/lightNames.js";
+import { BookOpen } from "lucide-react";
 
 type AppGuideProps = {
   readonly navigate: (href: string) => void;
@@ -19,10 +21,50 @@ export const AppGuide = ({ navigate, origin }: AppGuideProps): ReactElement => {
   ].join("\n");
   return (
     <GuideSection title="What is Digital Andon">
-      <p>
-        An always-visible menu bar item on your Mac that shows the andon lights of your team, giving you constant visibility of the team's state and who to
-        help. Paired with a web app that shows the history of the team's statuses.
-      </p>
+      <aside className="mt-6 flex gap-3 rounded-lg border border-border bg-blue-950 p-4 leading-relaxed text-ink-secondary font-bold">
+        <BookOpen size={18} className="mt-1 shrink-0 text-white" aria-hidden="true" />
+        <p>
+          An always-visible menu bar item on your Mac that shows the andon lights of your team, giving you constant visibility of the team's state and who to
+          help. Paired with a web app that shows the history of the team's statuses.
+        </p>
+      </aside>
+
+      <GuideTopic title="When to pull: anything unexpected">
+        <p>If you are ever unsure, pull Andon – the person who responds will tell you if you were right to pull.</p>
+        <ul className="space-y-1">
+          <LightLine colour="green" name={lightName("green")}>
+            work is going as expected.
+          </LightLine>
+          <LightLine colour="amber" name={lightName("amber")}>
+            something unexpected is slowing you down.
+          </LightLine>
+          <LightLine colour="red" name={lightName("red")}>
+            you can't continue without someone else.
+          </LightLine>
+        </ul>
+        <p>Then write one line of context so the person coming knows what they're walking into.</p>
+        <p>
+          Press even if you can fix it yourself. Go amber, say why, go back to green when it's sorted. It takes seconds, and it means the problem is on record
+          for problem-solving later instead of disappearing.
+        </p>
+      </GuideTopic>
+
+      <GuideTopic title="What happens when you pull">
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>Your light changes in everyone's menu bar.</li>
+          <li>
+            Your Team Lead might <Strong>"join"</Strong> you (displayed in the menu bar), so the rest of the team knows help has arrived.
+          </li>
+          <li>You fix the immediate issue together and go back to green.</li>
+          <li>It's recorded here, so the team can see what keeps getting in the way and fix the cause.</li>
+        </ol>
+        <p>
+          Pressing isn't admitting failure or it isn't interrupting. Your Team Lead works to your schedule: the light is how you tell them where to go.
+        </p>
+        <p>
+          Giving them an unambiguous signal of what you need helps them prioritise their time to help the team succeed.
+        </p>
+      </GuideTopic>
 
       <GuideTopic title="Status and context">
         <p>

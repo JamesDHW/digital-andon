@@ -9,7 +9,7 @@ type HomePageProps = {
 
 /** The front page: what andon is and when to press, then what each part of Digital Andon does. */
 export const HomePage = ({ navigate }: HomePageProps): ReactElement => (
-  <div className="max-w-3xl p-8 pb-16">
+  <div className="max-w-3xl mx-auto py-16">
     <AndonGuide />
     <AppGuide navigate={navigate} origin={window.location.origin} />
   </div>
