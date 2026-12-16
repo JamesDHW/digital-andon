@@ -25,3 +25,17 @@ export const HELPER_OVERLAP = 0.7;
 
 /** A helper's face on someone's timeline line, where they joined or left. */
 export const JOIN_MARK_SIZE = 18;
+
+/** The andon board drawn on the front page: twelve stations, one of them calling for help. */
+export const BOARD_STATIONS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+export const BOARD_LIT_STATION = 4;
+
+/** The Mac app's default shortcuts, as in its Settings; they work from any app. */
+export const DEFAULT_SHORTCUTS: readonly { readonly keys: string; readonly does: string }[] = [
+  { keys: "⌃⌥↑", does: "Step your light up: Clear → Disrupted → Blocked" },
+  { keys: "⌃⌥↓", does: "Step your light down" },
+  { keys: "⌃⌥O", does: "Switch off (hidden from everyone) and back on" },
+  { keys: "⌃⌥S", does: "Set your context" },
+  { keys: "⌃⌥I", does: "Add something you're waiting on" },
+  { keys: "⌃⌥J", does: "Join someone" },
+];

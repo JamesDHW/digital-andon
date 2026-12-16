@@ -1,4 +1,4 @@
-import { useEffect, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import { useNow } from "../hooks/useNow.js";
 import { useRoute, type Route } from "../hooks/useRoute.js";
@@ -8,6 +8,7 @@ import { memberById, type TeamSnapshot } from "../domain/board.js";
 import { AppShell } from "../ui/AppShell.js";
 import { HintProvider } from "../ui/Hint.js";
 import { ExportPage } from "./ExportPage.js";
+import { HomePage } from "./HomePage.js";
 import { ItemsPage } from "./ItemsPage.js";
 import { SettingsPage } from "./SettingsPage.js";
 import { SignInPage } from "./SignInPage.js";
@@ -38,12 +39,6 @@ const SignedIn = ({ token, route, onSignOut }: SignedInProps): ReactElement => {
   const now = useNow(1000);
   const you = snapshot === null ? null : memberById(snapshot.members, snapshot.you);
   const yourLight = snapshot?.lights.find((light) => light.memberId === snapshot.you) ?? null;
-  const isHome = route.path === "/";
-  useEffect(() => {
-    if (isHome) {
-      route.navigate("/team");
-    }
-  }, [isHome, route]);
   return (
     <AppShell path={route.path} navigate={route.navigate} teamName={snapshot?.teamName ?? null} you={you} yourLight={yourLight} onSignOut={onSignOut}>
       {problem !== null && <p className="border-b border-border bg-surface-sunken px-6 py-2 text-sm text-ink-secondary">{problem}</p>}
@@ -66,6 +61,7 @@ type PageProps = {
 const Page = ({ token, route, snapshot, liveSince, now, isAdmin, onSignOut }: PageProps): ReactElement => {
   switch (route.path) {
     case "/":
+      return <HomePage navigate={route.navigate} />;
     case "/team":
       return <TeamPage snapshot={snapshot} now={now} navigate={route.navigate} />;
     case "/timeline":

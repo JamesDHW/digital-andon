@@ -1,4 +1,4 @@
-import { ChartLine, Download, KeyRound, ListTodo, Settings, Shuffle, Users } from "lucide-react";
+import { BookOpen, ChartLine, Download, KeyRound, ListTodo, Settings, Shuffle, Users } from "lucide-react";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 
 import type { Light } from "@backend/domain/light.js";
@@ -23,7 +23,7 @@ export const AppShell = ({ path, navigate, teamName, you, yourLight, onSignOut, 
   return (
     <div className="flex h-screen flex-col">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-surface-raised px-4">
-        <a href="/team" onClick={handleHomeClick} className="flex items-center gap-3">
+        <a href="/" onClick={handleHomeClick} className="flex items-center gap-3">
           <Logo height={18} />
           <span className="font-semibold tracking-tight">Digital Andon</span>
           {teamName !== null && <span className="text-ink-muted">/ {teamName}</span>}
@@ -32,6 +32,7 @@ export const AppShell = ({ path, navigate, teamName, you, yourLight, onSignOut, 
       </header>
       <div className="flex min-h-0 flex-1">
         <nav className="w-56 shrink-0 border-r border-border bg-surface-raised p-3" aria-label="Sections">
+          <NavItem href="/" path={path} navigate={navigate} icon={<BookOpen size={16} />} label="What is andon?" />
           <NavItem href="/team" path={path} navigate={navigate} icon={<Users size={16} />} label="Team" />
           <NavItem href="/timeline" path={path} navigate={navigate} icon={<ChartLine size={16} />} label="Timeline" />
           <NavItem href="/switching" path={path} navigate={navigate} icon={<Shuffle size={16} />} label="Context switching" />
